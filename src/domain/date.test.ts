@@ -1,14 +1,27 @@
 import { describe, expect, test } from 'vitest'
 import {
   addDays,
+  capitalize,
+  compareDates,
   daysBetween,
   endOfMonth,
+  formatDayMonth,
+  formatDayNumeric,
+  formatLong,
+  formatMonthYear,
   formatShort,
+  formatWeekday,
+  fromParts,
   inclusiveDayCount,
+  isInRange,
   isValidDate,
+  maxDate,
+  minDate,
+  monthKey,
   startOfMonth,
   startOfWeek,
   today,
+  toParts,
 } from './date'
 
 describe('date: validazione', () => {
@@ -86,5 +99,43 @@ describe('date: oggi e formato', () => {
 
   test('formato breve in italiano senza punti', () => {
     expect(formatShort('2026-11-28')).toBe('sab 28 nov')
+  })
+})
+
+describe('date: confronti e formati lunghi', () => {
+  test('minimo, massimo e intervallo', () => {
+    expect(minDate('2026-11-28', '2026-11-20')).toBe('2026-11-20')
+    expect(maxDate('2026-11-28', '2026-11-20')).toBe('2026-11-28')
+    expect(isInRange('2026-11-24', '2026-11-20', '2026-11-28')).toBe(true)
+    expect(isInRange('2026-11-29', '2026-11-20', '2026-11-28')).toBe(false)
+  })
+
+  test('ordina le date come stringhe', () => {
+    expect(compareDates('2026-11-20', '2026-11-28')).toBe(-1)
+    expect(compareDates('2026-11-28', '2026-11-28')).toBe(0)
+    expect(compareDates('2026-12-01', '2026-11-28')).toBe(1)
+  })
+
+  test('formati in italiano', () => {
+    expect(formatLong('2026-11-28')).toBe('28 novembre 2026')
+    expect(formatDayMonth('2026-11-28')).toBe('28 novembre')
+    expect(formatMonthYear('2026-11-28')).toBe('novembre 2026')
+    expect(formatWeekday('2026-11-28')).toBe('sabato')
+    expect(formatDayNumeric('2026-11-28')).toBe('28/11')
+  })
+
+  test('la chiave del mese e anno-mese', () => {
+    expect(monthKey('2026-11-28')).toBe('2026-11')
+  })
+
+  test('la maiuscola iniziale non rompe le stringhe vuote', () => {
+    expect(capitalize('sabato')).toBe('Sabato')
+    expect(capitalize('')).toBe('')
+  })
+
+  test('da parti a stringa e ritorno', () => {
+    expect(fromParts({ year: 2026, month: 1, day: 5 })).toBe('2026-01-05')
+    expect(toParts('2026-01-05')).toEqual({ year: 2026, month: 1, day: 5 })
+    expect(() => toParts('non una data')).toThrow()
   })
 })

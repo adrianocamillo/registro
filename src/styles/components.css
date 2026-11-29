@@ -691,7 +691,7 @@
 .swipe {
   position: relative;
   overflow: hidden;
-  background: var(--destructive);
+  background: var(--bg-grouped-secondary);
 }
 
 .swipe__content {
@@ -707,6 +707,7 @@
   right: 0;
   bottom: 0;
   width: 88px;
+  background: var(--destructive);
   display: flex;
   align-items: center;
   justify-content: center;

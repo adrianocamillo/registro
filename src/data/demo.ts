@@ -57,7 +57,7 @@ export function demoDatabase(todayDate: string): Database {
     if (!day || day.kind !== 'workout') continue
 
     // Una seduta su dodici salta: capita.
-    if (random() < 0.08) continue
+    if (random() < 0.04) continue
 
     const workout = base.workouts.find((w) => w.id === day.workoutId)
     if (!workout) continue
@@ -67,7 +67,7 @@ export function demoDatabase(todayDate: string): Database {
     const session = createSessionFromWorkout(workout, base.exercises, date, created)
 
     // Il giro finale si fa circa due volte su tre.
-    const doesOptional = random() < 0.65
+    const doesOptional = random() < 0.78
     const tags: DiscomfortTag[] = random() < 0.12 ? [TAGS[Math.floor(random() * TAGS.length)]!] : []
 
     const sets = session.sets.map((set, index) => {
@@ -80,7 +80,7 @@ export function demoDatabase(todayDate: string): Database {
       const reps = Math.max(1, base + progress + fatigue + noise)
 
       // Una serie ogni tanto resta vuota, come nella vita.
-      if (random() < 0.02) return { ...set, reps: null }
+      if (random() < 0.015) return { ...set, reps: null }
       // E qualche volta si sostituisce un esercizio.
       if (set.exerciseId === 'reverse-nordic-curl' && random() < 0.3) {
         return {

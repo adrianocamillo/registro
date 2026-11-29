@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { barScaleMax, isOutOfRange, roundVolume, volumeStatus } from './status'
+import { barScaleMax, isOutOfRange, roundVolume, summarizeVolume, volumeStatus } from './status'
 import { T_CHEST } from './fixtures.test-helpers'
 
 /* Petto di test: MEV 4, intervallo 6-10, MRV 12. */
@@ -101,5 +101,25 @@ describe('stato: scala della barra', () => {
   test('non e mai zero', () => {
     const zero = { ...T_CHEST, mev: 0, mavMin: 0, mavMax: 0, mrv: 0 }
     expect(barScaleMax(zero, 0)).toBe(1)
+  })
+})
+
+describe('sintesi: quanti muscoli nel range', () => {
+  const muscles = [T_CHEST, { ...T_CHEST, id: 'biceps' as const, name: 'Bicipiti' }]
+
+  test('conta dentro e fuori, sui valori arrotondati', () => {
+    const summary = summarizeVolume(muscles, (m) => (m.id === 'chest' ? 7.4 : 2))
+    expect(summary.inRange.map((m) => m.id)).toEqual(['chest'])
+    expect(summary.outOfRange.map((m) => m.id)).toEqual(['biceps'])
+    expect(summary.total).toBe(2)
+  })
+
+  test('un valore che arrotonda dentro conta come dentro', () => {
+    const summary = summarizeVolume([T_CHEST], () => 5.5)
+    expect(summary.inRange).toHaveLength(1)
+  })
+
+  test('senza muscoli non c e niente da contare', () => {
+    expect(summarizeVolume([], () => 0)).toMatchObject({ total: 0 })
   })
 })

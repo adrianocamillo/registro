@@ -148,6 +148,7 @@ export const S = {
       inRange: (inRange: number, total: number) => `${inRange} muscoli su ${total} nel range`,
       allInRange: (total: number) => `Tutti i ${total} muscoli nel range`,
       outOfRange: 'Fuori range',
+      andOthers: (names: string, rest: number) => `${names} e altri ${rest}`,
       onlyOutOfRange: 'Solo fuori range',
       noneOutOfRange: 'Nessun muscolo fuori range.',
       compareWith: 'Confronta con',

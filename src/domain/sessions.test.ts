@@ -1,12 +1,18 @@
 import { describe, expect, test } from 'vitest'
 import {
   activeSlot,
+  addSet,
+  createEmptySession,
   createSessionFromWorkout,
   firstSessionDate,
   lastTimeFor,
   sessionProgress,
+  sessionOfDay,
   sessionsInWindow,
   setsOfSlot,
+  removeSet,
+  skipSlot,
+  updateSet,
 } from './sessions'
 import { T_EXERCISES, T_WORKOUT, makeSession, makeSet } from './fixtures.test-helpers'
 
@@ -147,5 +153,52 @@ describe('sedute: ultima volta', () => {
 
   test('senza storico non c e riferimento', () => {
     expect(lastTimeFor([], 'push')).toBeNull()
+  })
+})
+
+describe('sedute: modifiche immutabili', () => {
+  const original = makeSession('2026-11-28', [
+    makeSet('push', null, { id: 'a', slot: 1 }),
+    makeSet('curl', null, { id: 'b', slot: 1 }),
+    makeSet('curl', 8, { id: 'c', slot: 2 }),
+  ])
+
+  test('aggiornare una serie non tocca l originale', () => {
+    const next = updateSet(original, 'a', { reps: 12 })
+    expect(next.sets[0]?.reps).toBe(12)
+    expect(original.sets[0]?.reps).toBeNull()
+    expect(next).not.toBe(original)
+  })
+
+  test('aggiungere e togliere una serie', () => {
+    const added = addSet(original, makeSet('push', 5, { id: 'd' }))
+    expect(added.sets).toHaveLength(4)
+    expect(removeSet(added, 'd').sets).toHaveLength(3)
+    expect(original.sets).toHaveLength(3)
+  })
+
+  test('chiudere uno slot salta solo le serie ancora vuote', () => {
+    const closed = skipSlot(original, 1)
+    expect(closed.sets.map((s) => s.skipped)).toEqual([true, true, false])
+  })
+
+  test('chiudere uno slot non cancella i numeri gia registrati', () => {
+    const withReps = updateSet(original, 'a', { reps: 12 })
+    const closed = skipSlot(withReps, 1)
+    expect(closed.sets[0]).toMatchObject({ reps: 12, skipped: false })
+    expect(closed.sets[1]?.skipped).toBe(true)
+  })
+
+  test('la seduta di un giorno e la piu recente di quel giorno', () => {
+    const first = makeSession('2026-11-28', [], { id: 'uno', createdAt: 10 })
+    const second = makeSession('2026-11-28', [], { id: 'due', createdAt: 20 })
+    const other = makeSession('2026-11-27', [], { id: 'tre', createdAt: 30 })
+    expect(sessionOfDay([first, second, other], '2026-11-28')?.id).toBe('due')
+    expect(sessionOfDay([other], '2026-11-28')).toBeNull()
+  })
+
+  test('una seduta libera nasce senza serie e senza piano', () => {
+    const empty = createEmptySession('2026-11-28', 1000)
+    expect(empty).toMatchObject({ workoutId: null, status: 'draft', sets: [] })
   })
 })

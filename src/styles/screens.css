@@ -150,7 +150,18 @@
 
 /* --- Storico ------------------------------------------------------------- */
 
+.swipe + .swipe .history-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: var(--sp-4);
+  right: 0;
+  height: var(--hairline);
+  background: var(--separator);
+}
+
 .history-row {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--sp-3);

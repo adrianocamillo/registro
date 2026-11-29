@@ -44,7 +44,7 @@ export function App() {
   return (
     <div className="app">
       {demo ? (
-        <p className="footnote" style={{ padding: '4px 16px', textAlign: 'center' }} role="status">
+        <p className="footnote app__banner" role="status">
           {S.app.demoBanner}
         </p>
       ) : null}

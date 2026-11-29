@@ -67,7 +67,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--sp-3);
+  gap: var(--sp-2);
+  min-width: 0;
 }
 
 /* --- La barra ----------------------------------------------------------- */
@@ -145,6 +146,7 @@
   gap: var(--sp-1);
   font-size: var(--text-footnote);
   font-weight: var(--weight-medium);
+  min-width: 0;
 }
 
 .status--under,
@@ -170,6 +172,8 @@
   color: var(--label-secondary);
   font-variant-numeric: tabular-nums;
   font-weight: var(--weight-regular);
+  white-space: nowrap;
+  flex: none;
 }
 
 /* --- Riga di confronto -------------------------------------------------- */

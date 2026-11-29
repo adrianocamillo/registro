@@ -52,6 +52,14 @@ export function VolumeList({
   )
 }
 
+const MAX_NAMES = 4
+
+function namesOf(muscles: Muscle[]): string {
+  if (muscles.length <= MAX_NAMES) return muscles.map((m) => m.name).join(', ')
+  const shown = muscles.slice(0, MAX_NAMES).map((m) => m.name).join(', ')
+  return S.stats.volume.andOthers(shown, muscles.length - MAX_NAMES)
+}
+
 /** La riga di sintesi: "9 muscoli su 11 nel range" piu' quelli fuori. */
 export function VolumeSummaryLines({
   muscles,
@@ -70,7 +78,7 @@ export function VolumeSummaryLines({
       </p>
       {summary.outOfRange.length > 0 ? (
         <p className="card__line">
-          {S.stats.volume.outOfRange}: {summary.outOfRange.map((m) => m.name).join(', ')}
+          {S.stats.volume.outOfRange}: {namesOf(summary.outOfRange)}
         </p>
       ) : null}
     </>
