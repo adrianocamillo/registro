@@ -33,10 +33,12 @@ export function App() {
     document.body.style.overflow = sheets.length > 0 ? 'hidden' : ''
   }, [sheets.length])
 
+  // Il service worker si registra subito, anche mentre l'archivio si apre.
   if (!ready) {
     return (
       <div className="app">
         <div className="screen" />
+        <UpdateBanner />
       </div>
     )
   }

@@ -113,7 +113,7 @@ export function ActionSheet({ message, actions, onCancel, cancelLabel }: ActionS
             </button>
           ))}
         </div>
-        <div className="action-sheet__group">
+        <div className="action-sheet__group action-sheet__group--cancel">
           <button
             type="button"
             className="action-sheet__item action-sheet__item--cancel pressable"

@@ -350,8 +350,8 @@
 
 .target-row__grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--sp-2);
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--sp-3) var(--sp-2);
 }
 
 .target-row__cell {

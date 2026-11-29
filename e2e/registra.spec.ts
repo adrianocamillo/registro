@@ -1,0 +1,84 @@
+import { expect, test } from '@playwright/test'
+import { expectNoConsoleErrors, openFresh, shot, watchConsole } from './helpers'
+
+test('registra una seduta, sostituisce un esercizio e la chiude', async ({ page }, info) => {
+  const errors = watchConsole(page)
+  await openFresh(page)
+
+  await shot(page, info, '01-oggi-prima')
+
+  // Inizia l'allenamento previsto dal ciclo.
+  await page.getByRole('button', { name: 'Inizia' }).click()
+  await expect(page.getByText('0 di 20 serie')).toBeVisible()
+
+  // Prima serie con lo stepper: due tap, una mano.
+  const firstPlus = page.getByRole('button', { name: /una in più/ }).first()
+  await firstPlus.click()
+  await firstPlus.click()
+  await expect(page.getByText('1 di 20 serie')).toBeVisible()
+
+  // Seconda serie digitando il numero.
+  const secondField = page.getByRole('textbox', { name: /Reverse fly/ }).first()
+  await secondField.fill('15')
+  await expect(page.getByText('2 di 20 serie')).toBeVisible()
+
+  await shot(page, info, '02-oggi-registrando')
+
+  // Lo slot 1 risulta completo.
+  await expect(page.getByLabel('Slot 1').getByLabel('Fatto')).toBeVisible()
+
+  // Sostituzione di un esercizio dal menu a pressione lunga.
+  const row = page.getByText('Dip').first()
+  await row.click({ button: 'right' }).catch(() => undefined)
+  await page.waitForTimeout(100)
+
+  // Il menu rapido si apre con la pressione lunga: la si simula.
+  await row.dispatchEvent('pointerdown', { clientX: 100, clientY: 300 })
+  await page.waitForTimeout(600)
+  await row.dispatchEvent('pointerup', { clientX: 100, clientY: 300 })
+  await expect(page.getByRole('button', { name: 'Sostituisci', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Sostituisci', exact: true }).click()
+
+  await expect(page.getByRole('dialog', { name: 'Sostituisci esercizio' })).toBeVisible()
+  await shot(page, info, '03-sostituisci')
+  await page.getByRole('button', { name: 'Pike push-up' }).click()
+
+  await expect(page.getByText('Pike push-up').first()).toBeVisible()
+
+  // Chiude la seduta.
+  await page.getByRole('button', { name: 'Termina allenamento' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Termina allenamento' }).click()
+  await expect(page.getByText('Fatto', { exact: true }).first()).toBeVisible()
+
+  await shot(page, info, '04-oggi-chiusa')
+  expectNoConsoleErrors(errors)
+})
+
+test('aggiunge un allenamento passato dallo storico', async ({ page }, info) => {
+  const errors = watchConsole(page)
+  await openFresh(page)
+
+  await page.getByRole('button', { name: 'Storico' }).click()
+  await expect(page.getByText('Ancora nessun allenamento')).toBeVisible()
+  await shot(page, info, '05-storico-vuoto')
+
+  await page.getByRole('button', { name: 'Aggiungi un allenamento passato' }).click()
+  await expect(page.getByRole('dialog', { name: 'Allenamento passato' })).toBeVisible()
+
+  const dateField = page.getByLabel('Data')
+  await dateField.fill('2026-11-20')
+  await page.getByRole('button', { name: /^Legs/ }).click()
+
+  // Si compila come in Oggi.
+  await expect(page.getByText('0 di 19 serie')).toBeVisible()
+  const plus = page.getByRole('button', { name: /una in più/ }).first()
+  await plus.click()
+  await expect(page.getByText('1 di 19 serie')).toBeVisible()
+  await shot(page, info, '06-seduta-passata')
+
+  await page.getByRole('button', { name: 'Indietro' }).click()
+  await expect(page.getByText('Legs')).toBeVisible()
+  await shot(page, info, '07-storico-pieno')
+
+  expectNoConsoleErrors(errors)
+})

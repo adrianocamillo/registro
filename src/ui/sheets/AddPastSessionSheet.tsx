@@ -13,7 +13,7 @@ import { List, Row, Section } from '@/ui/components/List'
 export function AddPastSessionSheet({ onClose }: { onClose: () => void }) {
   const database = useStore((state) => state.database)
   const putSession = useStore((state) => state.putSession)
-  const push = useNavigation((state) => state.push)
+  const openSession = useNavigation((state) => state.replaceSheetWithRoute)
   const today = useToday()
   const [date, setDate] = useState(today)
 
@@ -24,8 +24,7 @@ export function AddPastSessionSheet({ onClose }: { onClose: () => void }) {
     if (!workout || tooFar) return
     const session = createSessionFromWorkout(workout, database.exercises, date)
     await putSession(session)
-    onClose()
-    push({ name: 'sessionDetail', sessionId: session.id })
+    openSession({ name: 'sessionDetail', sessionId: session.id })
   }
 
   return (

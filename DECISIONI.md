@@ -71,3 +71,24 @@ Dove il brief non diceva, ho scelto. Qui c'è cosa e perché.
 - **Massimo tre livelli**: tab, schermata, dettaglio. Gli sheet non contano come livello.
 - **Una pila di navigazione per tab**, agganciata alla cronologia del browser: il gesto
   "indietro" di iOS funziona, e ogni tab si ricorda dov'era.
+- **Ogni voce di cronologia porta con sé la profondità della pila.** Al ritorno indietro
+  l'app si riallinea a quel numero invece di contare quanti eventi `popstate` sono arrivati:
+  un salto di più passi (toccare la tab già attiva) funziona in un colpo solo.
+- **Toccare la tab già attiva torna alla radice di quella tab**, come su iOS.
+- **Il "Confronta con" è un menu, non un controllo segmentato.** Tre voci di cui una si
+  chiama "Periodo precedente" non stanno su 390 px senza diventare illeggibili.
+- **I valori del volume ottimale sono su due colonne**, non quattro: quattro stepper
+  affiancati escono dallo schermo.
+- **I valori restano sempre in ordine** mentre li modifichi: alzare il minimo alza il massimo
+  se serve, abbassare l'MRV abbassa il massimo. Non si può salvare un intervallo impossibile.
+
+## Dettagli di sistema
+
+- **Il service worker si registra subito** (`immediate: true`), non al `load` della finestra:
+  quando il componente si monta l'evento è già passato e la registrazione non sarebbe
+  mai avvenuta.
+- **L'export passa dal foglio di condivisione** quando iOS lo permette, altrimenti scarica
+  il file. In standalone il download a volte non parte: il ripiego è voluto.
+- **Niente sourcemap in produzione**: pesano più del codice e su iPhone non si usano.
+- **La demo salta il 4% delle sedute e fa il giro finale 3 volte su 4**: numeri plausibili,
+  perché servono a vedere i grafici, non a fare bella figura.

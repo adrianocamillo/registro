@@ -51,17 +51,17 @@ export function Screen({ id, title, subtitle, left, right, footer, children }: S
       <header className={`nav${collapsed ? ' nav--bordered' : ''}`}>
         <div className="nav__bar">
           <div className="nav__side">{left}</div>
-          <h1
+          <div
             className={`nav__compact-title${collapsed ? ' nav__compact-title--visible' : ''}`}
-            aria-hidden={!collapsed}
+            aria-hidden="true"
           >
             {title}
-          </h1>
+          </div>
           <div className="nav__side nav__side--right">{right}</div>
         </div>
         <div className={`nav__large${collapsed ? ' nav__large--collapsed' : ''}`}>
           <div className="nav__large-inner">
-            <h2 className="nav__large-title">{title}</h2>
+            <h1 className="nav__large-title">{title}</h1>
             {subtitle ? <p className="nav__subtitle">{subtitle}</p> : null}
           </div>
         </div>

@@ -619,11 +619,14 @@
   left: var(--sp-2);
   right: var(--sp-2);
   bottom: calc(var(--sp-2) + env(safe-area-inset-bottom));
+  top: calc(var(--sp-4) + env(safe-area-inset-top));
   z-index: var(--z-sheet);
   display: flex;
   flex-direction: column;
+  justify-content: flex-end;
   gap: var(--sp-2);
   animation: sheet-in var(--dur-mid) var(--ease-out);
+  pointer-events: none;
 }
 
 .action-sheet__group {
@@ -631,7 +634,19 @@
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-radius: var(--r-l);
-  overflow: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  pointer-events: auto;
+  flex: 0 1 auto;
+}
+
+.action-sheet__group::-webkit-scrollbar {
+  display: none;
+}
+
+.action-sheet__group--cancel {
+  flex: none;
 }
 
 .action-sheet__message {
@@ -645,6 +660,7 @@
 .action-sheet__item {
   width: 100%;
   min-height: 57px;
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
