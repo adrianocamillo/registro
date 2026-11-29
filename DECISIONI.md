@@ -113,6 +113,40 @@ Dove il brief non diceva, ho scelto. Qui c'è cosa e perché.
   interi e corrispondono a quello che si vede nel piano. Il numero grande in cima resta
   settimanale, perché è quello che si confronta con l'ottimale.
 
+## Le versioni del piano
+
+- **Il piano ha un numero di versione, le sedute no.** La versione sta sul database
+  (`planVersion`) e le definizioni di ogni versione stanno in `src/domain/plans.ts`. Una
+  seduta registrata non ne ha bisogno: porta già dentro di sé il nome dell'allenamento e,
+  per ogni serie, nome dell'esercizio, variante, slot e posizione. Si vede identica a
+  prima anche quando il piano cambia sotto. Il legame con la versione con cui è stata
+  fatta resta leggibile dal suo `workoutId`, che esiste in una versione sola
+  (`planOfWorkout`).
+- **Le versioni vecchie restano nel codice, non nell'app.** `PLAN_1` (Upper A / Legs /
+  Upper B, ciclo di 8 giorni) è in `plans.ts` e serve allo storico e ai test. Tenerlo
+  anche fra gli allenamenti dell'app vorrebbe dire tre voci morte nella schermata Piano.
+- **Il passaggio di versione è una migrazione dello schema** (`schemaVersion` 1 → 2), non
+  un bottone. Allenamenti e ciclo passano alla versione corrente, la libreria si aggiorna
+  e si allarga, le sedute non si toccano. Di un esercizio aggiornato si conserva solo
+  l'archiviazione: è una scelta di chi usa l'app, non del piano.
+- **La data di inizio del ciclo non cambia.** Con un ciclo di 7 giorni il piano si allinea
+  ai giorni della settimana: la Parte alta cade sempre nello stesso giorno. Spostarlo è un
+  gesto dall'app ("Cambia allenamento" → "Sposta il ciclo"), non una scelta della
+  migrazione.
+
+## Obiettivo di ripetizioni e tecnica
+
+- **Stanno sulla voce dello slot, non sullo slot.** Il giro finale ha più esercizi con
+  tecniche diverse (due calf raise, drop set solo sull'ultimo): un'etichetta per slot non
+  basterebbe. Per gli slot da 1 a 8, che hanno una voce sola, è la stessa cosa.
+- **Sono testo libero, non numeri.** Gli obiettivi sono intervalli ("10-12", "4-6") e dove
+  mancano restano vuoti: li decide chi si allena, al momento. Un campo numerico
+  costringerebbe a inventare un numero.
+- **La seduta ne tiene un'istantanea**, come già fa per il nome dell'esercizio: il piano di
+  domani non riscrive l'obiettivo di una serie fatta ieri.
+- **Della tecnica si registra solo la serie di lavoro.** Drop set e myo-reps sono
+  un'indicazione su come fare la serie, non altre serie da contare nel volume.
+
 ## Dettagli di sistema
 
 - **Il service worker si registra subito** (`immediate: true`), non al `load` della finestra:

@@ -61,6 +61,8 @@ export function SessionDetailScreen({ sessionId }: { sessionId: string }) {
         plannedExerciseId: null,
         exerciseName: exercise?.name ?? exerciseId,
         variant: exercise?.variant ?? '',
+        targetReps: '',
+        technique: '',
         reps: null,
         skipped: false,
         note: '',

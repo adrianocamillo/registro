@@ -55,6 +55,10 @@ export function SetRow({
         </div>
         <div className="set-row__meta">
           {set.variant ? <span className="set-row__variant">{set.variant}</span> : null}
+          {set.targetReps ? (
+            <span className="set-row__target num">{S.today.targetReps(set.targetReps)}</span>
+          ) : null}
+          {set.technique ? <span className="badge">{set.technique}</span> : null}
           {substituted && plannedName ? (
             <span className="badge">
               <Icon name="swap" size={12} strokeWidth={2} />

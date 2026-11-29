@@ -50,6 +50,10 @@ export interface Exercise {
 export interface SlotEntry {
   id: string
   exerciseId: string
+  /** Obiettivo di ripetizioni, testo libero: "10-12". Vuoto = si decide al momento. */
+  targetReps: string
+  /** Tecnica della serie: "drop set", "myo-reps". Vuoto = serie normale. */
+  technique: string
 }
 
 export interface Slot {
@@ -89,6 +93,10 @@ export interface SetEntry {
   /** Istantanea al momento della registrazione: lo storico non cambia mai. */
   exerciseName: string
   variant: string
+  /** Obiettivo di ripetizioni previsto dal piano. */
+  targetReps: string
+  /** Tecnica prevista dal piano: si registra solo la serie di lavoro. */
+  technique: string
   /** Ripetizioni. null = non ancora registrata. */
   reps: number | null
   skipped: boolean
@@ -125,6 +133,8 @@ export interface Settings {
 /** Tutto lo stato persistente, anche il formato di export/import. */
 export interface Database {
   schemaVersion: number
+  /** Versione del piano da cui arrivano allenamenti e ciclo. */
+  planVersion: number
   muscles: Muscle[]
   exercises: Exercise[]
   workouts: Workout[]

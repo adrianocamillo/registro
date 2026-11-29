@@ -7,6 +7,8 @@
 import { isValidDate } from '@/domain/date'
 import { DEFAULT_MUSCLES, MUSCLE_ORDER } from '@/domain/muscles'
 import { DEFAULT_SETTINGS, SCHEMA_VERSION, seedDatabase } from '@/domain/seed'
+import { withSeedExercises } from '@/domain/exercises'
+import { CURRENT_PLAN, CURRENT_PLAN_VERSION, copyWorkouts } from '@/domain/plans'
 import type {
   Appearance,
   Cycle,
@@ -21,6 +23,7 @@ import type {
   SetEntry,
   Settings,
   Slot,
+  SlotEntry,
   Workout,
 } from '@/domain/types'
 
@@ -125,13 +128,18 @@ function parseExercise(raw: unknown): Exercise | null {
 function parseSlot(raw: unknown, index: number): Slot | null {
   if (!isRecord(raw)) return null
   const entries = array(raw.entries)
-    .map((entry, i) => {
+    .map((entry, i): SlotEntry | null => {
       if (!isRecord(entry)) return null
       const exerciseId = str(entry.exerciseId)
       if (!exerciseId) return null
-      return { id: str(entry.id) || `slot${index}-${i}`, exerciseId }
+      return {
+        id: str(entry.id) || `slot${index}-${i}`,
+        exerciseId,
+        targetReps: str(entry.targetReps),
+        technique: str(entry.technique),
+      }
     })
-    .filter((e): e is { id: string; exerciseId: string } => e !== null)
+    .filter((e): e is SlotEntry => e !== null)
   return {
     number: int(raw.number, index + 1, 1, 99),
     optional: bool(raw.optional),
@@ -186,6 +194,8 @@ function parseSetEntry(raw: unknown, index: number): SetEntry | null {
     plannedExerciseId: typeof plannedRaw === 'string' && plannedRaw ? plannedRaw : null,
     exerciseName: str(raw.exerciseName, exerciseId) || exerciseId,
     variant: str(raw.variant),
+    targetReps: str(raw.targetReps),
+    technique: str(raw.technique),
     reps: nullableInt(raw.reps, 0, 999),
     skipped: bool(raw.skipped),
     note: str(raw.note),
@@ -252,6 +262,27 @@ const MIGRATIONS: Record<number, (raw: RawDatabase) => RawDatabase> = {
     settings: isRecord(raw.settings) ? raw.settings : { ...DEFAULT_SETTINGS },
     schemaVersion: 1,
   }),
+  // Piano nuovo: cinque allenamenti in un ciclo di sette giorni. Allenamenti
+  // e ciclo passano alla versione corrente, la libreria si aggiorna e si
+  // allarga. Le sedute non si toccano: hanno dentro di se' i nomi che
+  // mostrano, e restano legate al piano con cui sono state registrate.
+  1: (raw) => {
+    const current = array(raw.exercises)
+      .map(parseExercise)
+      .filter((e): e is Exercise => e !== null)
+    const startDate = isRecord(raw.cycle) ? str(raw.cycle.startDate) : ''
+    return {
+      ...raw,
+      exercises: withSeedExercises(current),
+      workouts: copyWorkouts(CURRENT_PLAN.workouts),
+      cycle: {
+        startDate,
+        days: CURRENT_PLAN.cycleDays.map((day) => ({ ...day })),
+      },
+      planVersion: CURRENT_PLAN_VERSION,
+      schemaVersion: 2,
+    }
+  },
 }
 
 export function migrateRaw(raw: RawDatabase): { raw: RawDatabase; warnings: string[] } {
@@ -311,6 +342,7 @@ export function parseDatabase(raw: unknown, fallbackStartDate?: string): ParseRe
   return {
     database: {
       schemaVersion: SCHEMA_VERSION,
+      planVersion: int(source.planVersion, CURRENT_PLAN_VERSION, 1, 999),
       muscles: parseMuscles(source.muscles, warnings),
       exercises: exercises.length > 0 ? exercises : base.exercises,
       workouts: workouts.length > 0 ? workouts : base.workouts,

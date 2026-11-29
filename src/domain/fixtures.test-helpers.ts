@@ -47,11 +47,15 @@ export const T_WORKOUT: Workout = {
       number: 1,
       optional: false,
       entries: [
-        { id: 'e1', exerciseId: 'push' },
-        { id: 'e2', exerciseId: 'curl' },
+        { id: 'e1', exerciseId: 'push', targetReps: '', technique: '' },
+        { id: 'e2', exerciseId: 'curl', targetReps: '8-10', technique: 'drop set' },
       ],
     },
-    { number: 2, optional: true, entries: [{ id: 'e3', exerciseId: 'curl' }] },
+    {
+      number: 2,
+      optional: true,
+      entries: [{ id: 'e3', exerciseId: 'curl', targetReps: '', technique: '' }],
+    },
   ],
 }
 
@@ -64,6 +68,8 @@ export function makeSet(exerciseId: string, reps: number | null, over: Partial<S
     plannedExerciseId: null,
     exerciseName: exerciseId,
     variant: '',
+    targetReps: '',
+    technique: '',
     reps,
     skipped: false,
     note: '',

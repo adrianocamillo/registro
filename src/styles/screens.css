@@ -136,6 +136,11 @@
   color: var(--label-secondary);
 }
 
+.set-row__target {
+  font-size: var(--text-footnote);
+  color: var(--label-secondary);
+}
+
 .set-row__last {
   font-size: var(--text-footnote);
   color: var(--label-secondary);
@@ -270,12 +275,41 @@
   text-align: left;
 }
 
-.plan-entry__name {
+.plan-entry__body {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.plan-entry__name {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  text-align: left;
+}
+
+/* Obiettivo di ripetizioni e tecnica: due campi, sempre modificabili. */
+.plan-entry__fields {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+}
+
+.plan-entry__field {
+  flex: 1;
+  min-width: 0;
+  color: var(--label-secondary);
+}
+
+.plan-entry__field--target {
+  flex: 0 0 76px;
+}
+
+.plan-entry__field::placeholder {
+  color: var(--label-tertiary);
 }
 
 .plan-entry__handle {

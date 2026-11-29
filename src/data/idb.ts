@@ -23,7 +23,14 @@ const IDB_VERSION = 1
 const META = 'meta'
 const SESSIONS = 'sessions'
 
-type MetaKey = 'schemaVersion' | 'muscles' | 'exercises' | 'workouts' | 'cycle' | 'settings'
+type MetaKey =
+  | 'schemaVersion'
+  | 'planVersion'
+  | 'muscles'
+  | 'exercises'
+  | 'workouts'
+  | 'cycle'
+  | 'settings'
 
 export const REAL_DB_NAME = 'registro'
 export const DEMO_DB_NAME = 'registro-demo'
@@ -56,9 +63,10 @@ export class IdbRepository implements Repository {
 
   async load(): Promise<ParseResult> {
     const db = await this.db()
-    const [schemaVersion, muscles, exercises, workouts, cycle, settings, sessions] =
+    const [schemaVersion, planVersion, muscles, exercises, workouts, cycle, settings, sessions] =
       await Promise.all([
         db.get(META, 'schemaVersion'),
+        db.get(META, 'planVersion'),
         db.get(META, 'muscles'),
         db.get(META, 'exercises'),
         db.get(META, 'workouts'),
@@ -75,7 +83,7 @@ export class IdbRepository implements Repository {
     }
 
     const result = parseDatabase(
-      { schemaVersion, muscles, exercises, workouts, cycle, settings, sessions },
+      { schemaVersion, planVersion, muscles, exercises, workouts, cycle, settings, sessions },
       today(),
     )
 
@@ -124,6 +132,7 @@ export class IdbRepository implements Repository {
     const sessions = tx.objectStore(SESSIONS)
     await Promise.all([
       meta.put(SCHEMA_VERSION, 'schemaVersion'),
+      meta.put(database.planVersion, 'planVersion'),
       meta.put(database.muscles, 'muscles'),
       meta.put(database.exercises, 'exercises'),
       meta.put(database.workouts, 'workouts'),

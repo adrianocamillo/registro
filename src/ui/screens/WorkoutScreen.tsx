@@ -12,7 +12,7 @@ import { countsAsSet } from '@/domain/volume'
 import { plannedSets, volumeByMuscle } from '@/domain/volume'
 import { roundVolume, volumeStatus } from '@/domain/status'
 import { newId } from '@/domain/sessions'
-import type { Slot, Workout } from '@/domain/types'
+import type { Slot, SlotEntry, Workout } from '@/domain/types'
 import { Screen, NavButton, NavIconButton } from '@/ui/components/Screen'
 import { List, Row, Section } from '@/ui/components/List'
 import { ActionSheet } from '@/ui/components/Sheet'
@@ -120,13 +120,19 @@ export function WorkoutScreen({ workoutId }: { workoutId: string }) {
       ...workout,
       slots: workout.slots.map((item) =>
         item.number === slotNumber
-          ? { ...item, entries: [...item.entries, { id: newId('en'), exerciseId }] }
+          ? {
+              ...item,
+              entries: [
+                ...item.entries,
+                { id: newId('en'), exerciseId, targetReps: '', technique: '' },
+              ],
+            }
           : item,
       ),
     })
   }
 
-  const replaceEntry = (slotNumber: number, entryId: string, exerciseId: string) => {
+  const patchEntry = (slotNumber: number, entryId: string, patch: Partial<SlotEntry>) => {
     save({
       ...workout,
       slots: workout.slots.map((item) =>
@@ -134,7 +140,7 @@ export function WorkoutScreen({ workoutId }: { workoutId: string }) {
           ? {
               ...item,
               entries: item.entries.map((entry) =>
-                entry.id === entryId ? { ...entry, exerciseId } : entry,
+                entry.id === entryId ? { ...entry, ...patch } : entry,
               ),
             }
           : item,
@@ -292,13 +298,36 @@ export function WorkoutScreen({ workoutId }: { workoutId: string }) {
                   {(entry, _entryIndex, entryHandle) => (
                     <div className="plan-entry">
                       <DragHandle {...entryHandle} />
-                      <button
-                        type="button"
-                        className="plan-entry__name pressable-fade"
-                        onClick={() => setPicker({ slot: slot.number, entryId: entry.id })}
-                      >
-                        {exerciseName(entry.exerciseId)}
-                      </button>
+                      <div className="plan-entry__body">
+                        <button
+                          type="button"
+                          className="plan-entry__name pressable-fade"
+                          onClick={() => setPicker({ slot: slot.number, entryId: entry.id })}
+                        >
+                          {exerciseName(entry.exerciseId)}
+                        </button>
+                        <div className="plan-entry__fields">
+                          <input
+                            className="plan-entry__field plan-entry__field--target"
+                            value={entry.targetReps}
+                            placeholder={S.plan.entryTargetPlaceholder}
+                            inputMode="numeric"
+                            aria-label={`${exerciseName(entry.exerciseId)}: ${S.plan.entryTarget}`}
+                            onChange={(event) =>
+                              patchEntry(slot.number, entry.id, { targetReps: event.target.value })
+                            }
+                          />
+                          <input
+                            className="plan-entry__field"
+                            value={entry.technique}
+                            placeholder={S.plan.entryTechniquePlaceholder}
+                            aria-label={`${exerciseName(entry.exerciseId)}: ${S.plan.entryTechnique}`}
+                            onChange={(event) =>
+                              patchEntry(slot.number, entry.id, { technique: event.target.value })
+                            }
+                          />
+                        </div>
+                      </div>
                       <button
                         type="button"
                         className="nav__action nav__action--icon pressable-fade"
@@ -351,7 +380,7 @@ export function WorkoutScreen({ workoutId }: { workoutId: string }) {
             .map((exercise) => ({
               label: exercise.name,
               onClick: () => {
-                if (picker.entryId) replaceEntry(picker.slot, picker.entryId, exercise.id)
+                if (picker.entryId) patchEntry(picker.slot, picker.entryId, { exerciseId: exercise.id })
                 else addEntry(picker.slot, exercise.id)
                 setPicker(null)
               },

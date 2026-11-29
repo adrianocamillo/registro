@@ -9,18 +9,18 @@ test('registra una seduta, sostituisce un esercizio e la chiude', async ({ page 
 
   // Inizia l'allenamento previsto dal ciclo.
   await page.getByRole('button', { name: 'Inizia' }).click()
-  await expect(page.getByText('0 di 20 serie')).toBeVisible()
+  await expect(page.getByText('0 di 12 serie')).toBeVisible()
 
   // Prima serie con lo stepper: due tap, una mano.
   const firstPlus = page.getByRole('button', { name: /una in più/ }).first()
   await firstPlus.click()
   await firstPlus.click()
-  await expect(page.getByText('1 di 20 serie')).toBeVisible()
+  await expect(page.getByText('1 di 12 serie')).toBeVisible()
 
   // Seconda serie digitando il numero.
-  const secondField = page.getByRole('textbox', { name: /Reverse fly/ }).first()
-  await secondField.fill('15')
-  await expect(page.getByText('2 di 20 serie')).toBeVisible()
+  const secondField = page.getByRole('textbox', { name: /Pull-up/ }).first()
+  await secondField.fill('11')
+  await expect(page.getByText('2 di 12 serie')).toBeVisible()
 
   await shot(page, info, '02-oggi-registrando')
 
@@ -67,17 +67,17 @@ test('aggiunge un allenamento passato dallo storico', async ({ page }, info) => 
 
   const dateField = page.getByLabel('Data')
   await dateField.fill('2026-11-20')
-  await page.getByRole('button', { name: /^Legs/ }).click()
+  await page.getByRole('button', { name: /^Gambe/ }).click()
 
   // Si compila come in Oggi.
-  await expect(page.getByText('0 di 19 serie')).toBeVisible()
+  await expect(page.getByText('0 di 11 serie')).toBeVisible()
   const plus = page.getByRole('button', { name: /una in più/ }).first()
   await plus.click()
-  await expect(page.getByText('1 di 19 serie')).toBeVisible()
+  await expect(page.getByText('1 di 11 serie')).toBeVisible()
   await shot(page, info, '06-seduta-passata')
 
   await page.getByRole('button', { name: 'Indietro' }).click()
-  await expect(page.getByText('Legs')).toBeVisible()
+  await expect(page.getByText('Gambe')).toBeVisible()
   await shot(page, info, '07-storico-pieno')
 
   expectNoConsoleErrors(errors)
@@ -106,10 +106,10 @@ test('da Oggi, cambiare allenamento e cambiare giorno sono due cose distinte', a
 
   // Registra ieri senza toccare oggi.
   await altroGiorno.getByLabel('Data').fill('2026-11-21')
-  await altroGiorno.getByRole('button', { name: /^Upper A/ }).click()
-  await expect(page.getByText('0 di 20 serie')).toBeVisible()
+  await altroGiorno.getByRole('button', { name: /^Parte alta/ }).click()
+  await expect(page.getByText('0 di 12 serie')).toBeVisible()
   await page.getByRole('button', { name: /una in più/ }).first().click()
-  await expect(page.getByText('1 di 20 serie')).toBeVisible()
+  await expect(page.getByText('1 di 12 serie')).toBeVisible()
 
   // Oggi e' rimasto intatto: nessuna seduta aperta.
   await page.getByRole('button', { name: 'Indietro' }).click()
@@ -124,7 +124,7 @@ test('un giorno non puo avere due sedute', async ({ page }, info) => {
 
   // Apre la seduta di oggi.
   await page.getByRole('button', { name: 'Inizia' }).click()
-  await expect(page.getByText('0 di 20 serie')).toBeVisible()
+  await expect(page.getByText('0 di 12 serie')).toBeVisible()
 
   // Prova ad aggiungerne un'altra sulla stessa data.
   await page.getByRole('button', { name: 'Registra un altro giorno' }).click()

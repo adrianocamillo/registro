@@ -1,30 +1,93 @@
 import { describe, expect, test } from 'vitest'
-import { workoutCountsInCycle } from './cycle'
+import { cycleDayFor, cycleLength, workoutCountsInCycle } from './cycle'
 import { MUSCLE_ORDER } from './muscles'
-import { seedDatabase } from './seed'
+import { CURRENT_PLAN_VERSION, seedDatabase } from './seed'
 import { roundVolume, volumeStatus } from './status'
 import { plannedSets, volumeByMuscle } from './volume'
 
 /**
- * Il piano di partenza non ha volumi scritti a mano: questo test fissa i
- * valori che il calcolo ricava, cosi' una modifica al seed si nota subito.
+ * Il piano non ha volumi scritti a mano: questo test fissa i valori che il
+ * calcolo ricava dai pesi della libreria, cosi' una modifica al piano o a un
+ * esercizio si nota subito.
  */
 
 describe('piano di partenza', () => {
   const db = seedDatabase('2026-11-01')
-  const days = db.cycle.days.length
+  const days = cycleLength(db.cycle)
   const volume = volumeByMuscle(
     plannedSets(db.workouts, workoutCountsInCycle(db.cycle), { includeOptional: true }),
     db.exercises,
     { indirectCounting: 'half', days },
   )
 
-  test('il ciclo dura 8 giorni, con 2 riposi', () => {
-    expect(days).toBe(8)
-    expect(workoutCountsInCycle(db.cycle)).toEqual({ 'upper-a': 2, legs: 2, 'upper-b': 2 })
+  test('il ciclo dura 7 giorni, con i giorni 3 e 7 di riposo', () => {
+    expect(days).toBe(7)
+    expect(db.cycle.days.map((day) => (day.kind === 'rest' ? 'riposo' : day.workoutId))).toEqual([
+      'parte-alta',
+      'parte-bassa',
+      'riposo',
+      'spinta',
+      'tirata',
+      'gambe',
+      'riposo',
+    ])
   })
 
-  test('ogni esercizio della libreria e usato o usabile', () => {
+  test('ogni allenamento del piano cade una volta nel ciclo', () => {
+    expect(workoutCountsInCycle(db.cycle)).toEqual({
+      'parte-alta': 1,
+      'parte-bassa': 1,
+      spinta: 1,
+      tirata: 1,
+      gambe: 1,
+    })
+  })
+
+  test('i giorni di riposo non hanno allenamento', () => {
+    // Il ciclo parte il 1 novembre: il terzo e il settimo giorno sono il 3 e il 7.
+    expect(cycleDayFor(db.cycle, '2026-11-03')).toEqual({ kind: 'rest' })
+    expect(cycleDayFor(db.cycle, '2026-11-07')).toEqual({ kind: 'rest' })
+    expect(cycleDayFor(db.cycle, '2026-11-01')).toEqual({
+      kind: 'workout',
+      workoutId: 'parte-alta',
+    })
+  })
+
+  test('il piano e la versione 2', () => {
+    expect(db.planVersion).toBe(CURRENT_PLAN_VERSION)
+    expect(db.planVersion).toBe(2)
+  })
+
+  test('nove slot per allenamento, uno solo e il giro finale', () => {
+    for (const workout of db.workouts) {
+      expect(workout.slots.map((slot) => slot.number), workout.name).toEqual([
+        1, 2, 3, 4, 5, 6, 7, 8, 9,
+      ])
+      expect(workout.slots.filter((slot) => slot.optional).map((slot) => slot.number)).toEqual([9])
+    }
+  })
+
+  test('gli slot da 1 a 8 hanno un esercizio e una serie', () => {
+    for (const workout of db.workouts) {
+      for (const slot of workout.slots) {
+        if (slot.number === 9) continue
+        expect(slot.entries, `${workout.name} slot ${slot.number}`).toHaveLength(1)
+      }
+    }
+  })
+
+  test('11 serie per giorno di allenamento, 55 in tutto', () => {
+    let total = 0
+    for (const workout of db.workouts) {
+      const sets = workout.slots.flatMap((slot) => slot.entries)
+      const counted = sets.filter((entry) => entry.exerciseId !== 'chin-tuck')
+      expect(counted, workout.name).toHaveLength(11)
+      total += counted.length
+    }
+    expect(total).toBe(55)
+  })
+
+  test('ogni esercizio del piano e in libreria', () => {
     const used = new Set(
       db.workouts.flatMap((w) => w.slots.flatMap((s) => s.entries.map((e) => e.exerciseId))),
     )
@@ -34,34 +97,50 @@ describe('piano di partenza', () => {
   })
 
   test('i volumi previsti arrotondati', () => {
-    const shown = Object.fromEntries(
-      MUSCLE_ORDER.map((id) => [id, roundVolume(volume[id].sets)]),
-    )
+    const shown = Object.fromEntries(MUSCLE_ORDER.map((id) => [id, roundVolume(volume[id].sets)]))
     expect(shown).toEqual({
-      chest: 12,
-      lats: 14,
-      frontDelts: 10,
-      sideDelts: 16,
-      rearDelts: 12,
-      biceps: 14,
-      triceps: 11,
-      quads: 11,
-      hamstrings: 11,
-      glutes: 12,
-      calves: 9,
+      chest: 6,
+      lats: 8,
+      frontDelts: 5,
+      sideDelts: 7,
+      rearDelts: 7,
+      biceps: 7,
+      triceps: 6,
+      quads: 8,
+      hamstrings: 5,
+      glutes: 7,
+      calves: 6,
     })
   })
 
-  test('8 muscoli su 11 sono dentro il range di partenza', () => {
+  test('il piano sta nel range solo su glutei e polpacci', () => {
     const inRange = MUSCLE_ORDER.filter((id) => {
       const muscle = db.muscles.find((m) => m.id === id)!
       return volumeStatus(roundVolume(volume[id].sets), muscle).status === 'in'
     })
-    expect(inRange).toHaveLength(8)
+    expect(inRange).toEqual(['glutes', 'calves'])
   })
 
-  test('Chin tuck non entra nel volume di nessun muscolo', () => {
-    const chinTuck = db.exercises.find((e) => e.id === 'chin-tuck')!
-    expect(Object.keys(chinTuck.weights)).toHaveLength(0)
+  test('Chin tuck e Double crunch non entrano nel volume di nessun muscolo', () => {
+    for (const id of ['chin-tuck', 'double-crunch']) {
+      const exercise = db.exercises.find((e) => e.id === id)!
+      expect(Object.keys(exercise.weights), id).toHaveLength(0)
+    }
+  })
+
+  test('gli obiettivi di ripetizioni stanno sulle voci del piano', () => {
+    const parteAlta = db.workouts.find((w) => w.id === 'parte-alta')!
+    expect(parteAlta.slots[0]!.entries[0]).toMatchObject({
+      exerciseId: 'dip',
+      targetReps: '4-6',
+      technique: '',
+    })
+    expect(parteAlta.slots[4]!.entries[0]).toMatchObject({
+      exerciseId: 'triceps-extension',
+      targetReps: '12-15',
+      technique: 'drop set',
+    })
+    // Dove l'obiettivo non e' deciso, resta vuoto e modificabile dall'app.
+    expect(parteAlta.slots[6]!.entries[0]!.targetReps).toBe('')
   })
 })

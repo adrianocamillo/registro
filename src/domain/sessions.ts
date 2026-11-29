@@ -31,6 +31,8 @@ export function createSessionFromWorkout(
         plannedExerciseId: entry.exerciseId,
         exerciseName: exercise?.name ?? entry.exerciseId,
         variant: exercise?.variant ?? '',
+        targetReps: entry.targetReps,
+        technique: entry.technique,
         reps: null,
         skipped: false,
         note: '',

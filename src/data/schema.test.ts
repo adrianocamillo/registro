@@ -9,6 +9,8 @@ import {
 } from './schema'
 import { SCHEMA_VERSION, seedDatabase } from '@/domain/seed'
 import { makeSession, makeSet } from '@/domain/fixtures.test-helpers'
+import { DEFAULT_MUSCLES } from '@/domain/muscles'
+import { PLAN_1, planOfWorkout } from '@/domain/plans'
 
 describe('export e import: giro completo', () => {
   test('quello che esce rientra identico', () => {
@@ -62,6 +64,101 @@ describe('import: versioni dello schema', () => {
     const result = parseDatabase({ sessions: [], exercises: [], workouts: [] }, '2026-11-01')
     expect(result.database.muscles).toHaveLength(11)
     expect(result.database.settings.indirectCounting).toBe('half')
+  })
+})
+
+describe('import: dalla versione 1 del piano alla 2', () => {
+  /** Un archivio come quello salvato dal piano precedente. */
+  const v1 = {
+    schemaVersion: 1,
+    muscles: DEFAULT_MUSCLES,
+    exercises: [
+      // Rinominato dal piano nuovo, ma archiviato a mano: resta archiviato.
+      {
+        id: 'triceps-extension',
+        name: 'Triceps extension',
+        weights: { triceps: 1 },
+        variant: '',
+        note: '',
+        archived: true,
+      },
+      // Creato a mano: il piano non lo tocca.
+      {
+        id: 'lying-neck-curl',
+        name: 'Lying neck curl',
+        weights: {},
+        variant: '',
+        note: '',
+        archived: false,
+      },
+    ],
+    workouts: PLAN_1.workouts,
+    cycle: { startDate: '2026-11-01', days: PLAN_1.cycleDays },
+    settings: { appearance: 'auto', indirectCounting: 'half', includeOptional: true },
+    sessions: [
+      {
+        id: 'ses-1',
+        date: '2026-11-02',
+        workoutId: 'legs',
+        workoutName: 'Legs',
+        status: 'closed',
+        sets: [
+          {
+            id: 'set-1',
+            slot: 2,
+            position: 0,
+            exerciseId: 'pistol-squat',
+            exerciseName: 'Pistol squat',
+            reps: 7,
+          },
+        ],
+        createdAt: 1,
+        updatedAt: 1,
+      },
+    ],
+  }
+
+  const migrated = parseDatabase(v1, '2026-11-29').database
+
+  test('allenamenti e ciclo passano al piano nuovo', () => {
+    expect(migrated.planVersion).toBe(2)
+    expect(migrated.workouts.map((w) => w.id)).toEqual([
+      'parte-alta',
+      'parte-bassa',
+      'spinta',
+      'tirata',
+      'gambe',
+    ])
+    expect(migrated.cycle.days).toHaveLength(7)
+    expect(migrated.cycle.startDate).toBe('2026-11-01')
+  })
+
+  test('la seduta registrata resta com era, col suo allenamento di allora', () => {
+    expect(migrated.sessions).toHaveLength(1)
+    const session = migrated.sessions[0]!
+    expect(session.workoutId).toBe('legs')
+    expect(session.workoutName).toBe('Legs')
+    expect(session.sets[0]).toMatchObject({ exerciseName: 'Pistol squat', reps: 7 })
+    // Il piano con cui e stata fatta resta leggibile dal codice.
+    expect(planOfWorkout(session.workoutId!)?.version).toBe(1)
+  })
+
+  test('la libreria si aggiorna, si allarga e non perde niente', () => {
+    const triceps = migrated.exercises.find((e) => e.id === 'triceps-extension')!
+    expect(triceps.name).toBe('Overhead tricep extension')
+    expect(triceps.archived).toBe(true)
+
+    expect(migrated.exercises.find((e) => e.id === 'band-row-45')?.name).toBe('Band row 45°')
+    expect(migrated.exercises.find((e) => e.id === 'lying-neck-curl')?.name).toBe('Lying neck curl')
+  })
+
+  test('le voci del piano arrivano con obiettivo e tecnica', () => {
+    const tirata = migrated.workouts.find((w) => w.id === 'tirata')!
+    expect(tirata.slots[7]!.entries[0]).toMatchObject({
+      exerciseId: 'bicep-curl',
+      targetReps: '12-15',
+      technique: 'myo-reps',
+    })
   })
 })
 

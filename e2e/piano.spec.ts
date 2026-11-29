@@ -6,23 +6,23 @@ test('il calcolatore simula un ciclo senza salvare niente', async ({ page }, inf
   await openFresh(page)
 
   await page.getByRole('button', { name: 'Piano' }).click()
-  await expect(page.getByText('8 muscoli su 11 nel range')).toBeVisible()
+  await expect(page.getByText('2 muscoli su 11 nel range')).toBeVisible()
   await shot(page, info, '20-piano')
 
   await page.getByRole('button', { name: /Volume del piano/ }).click()
   await expect(page.getByRole('dialog', { name: 'Calcolatore di volume' })).toBeVisible()
   await shot(page, info, '21-calcolatore')
 
-  // Una simulazione: due Legs in piu'.
-  const legsPlus = page.getByRole('button', { name: /^Legs, Volte per ciclo: una in più/ })
-  await legsPlus.click()
-  await legsPlus.click()
+  // Una simulazione: due Gambe in piu'.
+  const gambePlus = page.getByRole('button', { name: /^Gambe, Volte per ciclo: una in più/ })
+  await gambePlus.click()
+  await gambePlus.click()
   await expect(page.getByText('Simulazione: niente viene salvato.')).toBeVisible()
   await shot(page, info, '22-calcolatore-simulazione')
 
   // Annullando, il ciclo resta com'era.
   await page.getByRole('button', { name: 'Annulla' }).click()
-  await expect(page.getByText('8 giorni')).toBeVisible()
+  await expect(page.getByText('7 giorni')).toBeVisible()
 
   expectNoConsoleErrors(errors)
 })
@@ -32,15 +32,15 @@ test('il piano si modifica e il volume cambia di conseguenza', async ({ page }, 
   await openFresh(page)
 
   await page.getByRole('button', { name: 'Piano' }).click()
-  await page.getByRole('button', { name: /Upper A/ }).click()
-  await expect(page.getByLabel('Nome')).toHaveValue('Upper A')
+  await page.getByRole('button', { name: /Parte alta/ }).click()
+  await expect(page.getByLabel('Nome')).toHaveValue('Parte alta')
 
   // Il volume si vede da dentro l'allenamento, contato sulle volte nel ciclo.
-  await expect(page.getByText('Con Upper A 2 volte nel ciclo di 8 giorni.')).toBeVisible()
-  await expect(page.getByText('5 muscoli su 7 nel range')).toBeVisible()
+  await expect(page.getByText('Con Parte alta una volta nel ciclo di 7 giorni.')).toBeVisible()
+  await expect(page.getByText('0 muscoli su 7 nel range')).toBeVisible()
 
   // Togliendo un esercizio, in basso compare cosa cambia.
-  await page.getByRole('button', { name: /^Elimina: Decline push-up/ }).first().click()
+  await page.getByRole('button', { name: /^Elimina: Dip/ }).first().click()
   await expect(page.getByText('Cambia il volume:')).toBeVisible()
   await shot(page, info, '23-workout-modificato')
 
@@ -77,10 +77,10 @@ test('il dettaglio del muscolo dice quali esercizi e in quale allenamento', asyn
   await expect(dettaglio).toBeVisible()
 
   // Non basta sapere in quale allenamento: servono gli esercizi, uno per riga.
-  await expect(dettaglio.getByText('Upper A \u00b7 2 volte nel ciclo')).toBeVisible()
+  await expect(dettaglio.getByText('Parte alta \u00b7 una volta nel ciclo')).toBeVisible()
   await expect(dettaglio.getByText('Dip', { exact: true })).toBeVisible()
+  await expect(dettaglio.getByText('Spinta \u00b7 una volta nel ciclo')).toBeVisible()
   await expect(dettaglio.getByText('Decline push-up', { exact: true })).toBeVisible()
-  await expect(dettaglio.getByText('Upper B \u00b7 2 volte nel ciclo')).toBeVisible()
   await expect(dettaglio.getByText('Pike push-up', { exact: true })).toBeVisible()
 
   await shot(page, info, '25-muscolo-esercizi')
