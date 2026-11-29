@@ -12,44 +12,33 @@ Registra, mostra, confronta.
 
 ---
 
-## Pubblicare l'app
+## Dov'è pubblicata
 
-Il sito è statico: si pubblica su GitHub Pages e si aggiorna da solo a ogni modifica.
+L'app è online qui:
 
-### 1. Crea il repository
+**https://adrianocamillo.github.io/registro/**
 
-Dalla cartella del progetto:
+Il sito è statico e vive su GitHub Pages. Ogni `git push` sul ramo `main` fa ripartire il
+flusso "Pubblica su GitHub Pages": controlla i tipi, lancia i test e gli end-to-end, e solo
+se passano tutti ricostruisce il sito e lo pubblica. Se qualcosa si rompe, l'app online
+resta quella di prima.
+
+Il repository è pubblico. Lo è per necessità: GitHub Pages pubblica da repository privati
+solo sui piani a pagamento. Il codice si vede, i dati no: gli allenamenti stanno nel
+telefono e non passano da nessun server.
+
+### Se un giorno ripartissi da zero
 
 ```bash
-gh repo create registro --private --source=. --remote=origin --push
+gh repo create registro --public --source=. --remote=origin --push
 ```
 
-Se non hai `gh`, crea il repository a mano su github.com e poi:
+Poi, sul sito di GitHub: **Settings → Pages → Build and deployment**, e in **Source**
+scegli **GitHub Actions**. L'indirizzo diventa `https://<utente>.github.io/<nome-repo>/`.
 
-```bash
-git remote add origin https://github.com/TUO-UTENTE/registro.git
-```
-
-```bash
-git push -u origin main
-```
-
-### 2. Accendi GitHub Pages
-
-Sul sito di GitHub, nel repository appena creato: **Settings → Pages → Build and deployment**,
-e in **Source** scegli **GitHub Actions**. Non serve altro.
-
-### 3. Aspetta la prima pubblicazione
-
-Vai nella scheda **Actions** del repository. Il flusso "Pubblica su GitHub Pages" parte da solo:
-prima controlla i tipi, i test e gli end-to-end, poi costruisce il sito e lo pubblica.
-Al termine l'indirizzo è:
-
-```
-https://TUO-UTENTE.github.io/registro/
-```
-
-Da qui in poi ogni `git push` sul ramo `main` ripubblica l'app.
+Il nome del repository finisce nell'indirizzo, e l'indirizzo è l'identità dell'app: i dati
+registrati appartengono a quell'indirizzo. Se lo cambi, i dati non si spostano da soli e
+vanno trasferiti con un backup JSON.
 
 ---
 
