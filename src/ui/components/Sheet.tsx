@@ -5,6 +5,9 @@ import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react'
 import { S } from '@/strings.it'
 
 const DISMISS_AT = 110
+// Sotto questa soglia e' un tocco, non un trascinamento: finche' non la si
+// supera il puntatore resta libero e il click arriva ai bottoni del titolo.
+const DRAG_STARTS_AT = 6
 
 interface SheetProps {
   title?: string
@@ -19,24 +22,34 @@ interface SheetProps {
 export function Sheet({ title, onClose, left, right, footer, children }: SheetProps) {
   const sheetRef = useRef<HTMLDivElement>(null)
   const startY = useRef<number | null>(null)
+  const captured = useRef(false)
   const [offset, setOffset] = useState(0)
   const [dragging, setDragging] = useState(false)
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    // Un tocco su un comando del titolo non e' l'inizio di un trascinamento:
+    // catturare qui il puntatore gli toglierebbe il click.
+    if ((event.target as HTMLElement).closest('button, a, input, textarea, select')) return
     startY.current = event.clientY
-    setDragging(true)
-    event.currentTarget.setPointerCapture(event.pointerId)
   }
 
   const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (startY.current === null) return
-    setOffset(Math.max(0, event.clientY - startY.current))
+    const delta = event.clientY - startY.current
+    if (!captured.current) {
+      if (delta < DRAG_STARTS_AT) return
+      captured.current = true
+      setDragging(true)
+      event.currentTarget.setPointerCapture(event.pointerId)
+    }
+    setOffset(Math.max(0, delta))
   }
 
   const onPointerUp = () => {
     if (startY.current === null) return
     const shouldClose = offset > DISMISS_AT
     startY.current = null
+    captured.current = false
     setDragging(false)
     setOffset(0)
     if (shouldClose) onClose()

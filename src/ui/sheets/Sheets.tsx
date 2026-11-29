@@ -5,7 +5,7 @@ import { ReplaceExerciseSheet } from './ReplaceExerciseSheet'
 import { NewExerciseSheet } from './NewExerciseSheet'
 import { SessionNoteSheet } from './SessionNoteSheet'
 import { SetNoteSheet } from './SetNoteSheet'
-import { ChangeDaySheet } from './ChangeDaySheet'
+import { ChangeWorkoutSheet } from './ChangeWorkoutSheet'
 import { PickWorkoutSheet } from './PickWorkoutSheet'
 import { AddPastSessionSheet } from './AddPastSessionSheet'
 import { EditSetSheet } from './EditSetSheet'
@@ -31,8 +31,8 @@ export function Sheets() {
       return <SessionNoteSheet sessionId={sheet.sessionId} onClose={back} />
     case 'setNote':
       return <SetNoteSheet sessionId={sheet.sessionId} setId={sheet.setId} onClose={back} />
-    case 'changeDay':
-      return <ChangeDaySheet onClose={back} />
+    case 'changeWorkout':
+      return <ChangeWorkoutSheet onClose={back} />
     case 'pickWorkout':
       return (
         <PickWorkoutSheet purpose={sheet.purpose} dayIndex={sheet.dayIndex} onClose={back} />

@@ -28,7 +28,7 @@ export type Route =
 export type SheetRoute =
   | { name: 'replaceExercise'; sessionId: string; setId: string }
   | { name: 'sessionNote'; sessionId: string }
-  | { name: 'changeDay' }
+  | { name: 'changeWorkout' }
   | { name: 'calculator' }
   | { name: 'calculatorMuscle'; muscleId: MuscleId }
   | { name: 'addPastSession' }

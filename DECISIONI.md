@@ -82,6 +82,19 @@ Dove il brief non diceva, ho scelto. Qui c'è cosa e perché.
 - **I valori restano sempre in ordine** mentre li modifichi: alzare il minimo alza il massimo
   se serve, abbassare l'MRV abbassa il massimo. Non si può salvare un intervallo impossibile.
 
+## Oggi: allenamento e giorno sono due cose diverse
+
+- **Il bottone in alto a destra cambia l'allenamento, la riga in basso cambia il giorno.**
+  Prima portavano tutti e due allo stesso pannello, per giunta intitolato "Cambia giorno"
+  mentre in realtà sceglieva l'allenamento di oggi: due porte sulla stessa stanza, con il
+  cartello sbagliato. Ora il pannello si chiama `ChangeWorkoutSheet` e "Registra un altro
+  giorno" apre la scelta della data.
+- **"Registra un altro giorno" sta anche a seduta aperta.** Capita di ricordarsi di ieri
+  mentre ci si allena oggi, e lo Storico è due tocchi più in là.
+- **Un giorno, una seduta.** Scegliendo una data che ha già un allenamento, il pannello non
+  propone più l'elenco ma apre quello che c'è: prima creava una seconda seduta sulla stessa
+  data, che restava nascosta nello storico e contava due volte nel volume.
+
 ## Dettagli di sistema
 
 - **Il service worker si registra subito** (`immediate: true`), non al `load` della finestra:
@@ -89,6 +102,9 @@ Dove il brief non diceva, ho scelto. Qui c'è cosa e perché.
   mai avvenuta.
 - **L'export passa dal foglio di condivisione** quando iOS lo permette, altrimenti scarica
   il file. In standalone il download a volte non parte: il ripiego è voluto.
+- **Il foglio cattura il puntatore solo dopo 6 px di trascinamento.** Catturarlo subito, come
+  faceva prima, toglieva il click a tutti i bottoni dell'intestazione: Annulla, Fatto e Salva
+  erano morti in tutta l'app e i fogli si chiudevano solo trascinandoli giù.
 - **Niente sourcemap in produzione**: pesano più del codice e su iPhone non si usano.
 - **La demo salta il 4% delle sedute e fa il giro finale 3 volte su 4**: numeri plausibili,
   perché servono a vedere i grafici, non a fare bella figura.

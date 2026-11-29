@@ -6,7 +6,7 @@ import { S } from '@/strings.it'
 import { useStore } from '@/store/useStore'
 import { useNavigation } from '@/ui/navigation'
 import { useToday } from '@/ui/hooks'
-import { createSessionFromWorkout } from '@/domain/sessions'
+import { createSessionFromWorkout, sessionOfDay } from '@/domain/sessions'
 import { Sheet } from '@/ui/components/Sheet'
 import { List, Row, Section } from '@/ui/components/List'
 
@@ -18,6 +18,10 @@ export function AddPastSessionSheet({ onClose }: { onClose: () => void }) {
   const [date, setDate] = useState(today)
 
   const tooFar = date > today
+
+  // Un giorno, una seduta: se c'e' gia', si apre quella invece di
+  // crearne una seconda che resterebbe nascosta nello storico.
+  const existing = sessionOfDay(database.sessions, date)
 
   const choose = async (workoutId: string) => {
     const workout = database.workouts.find((w) => w.id === workoutId)
@@ -48,20 +52,33 @@ export function AddPastSessionSheet({ onClose }: { onClose: () => void }) {
         </List>
       </Section>
 
-      <Section header={S.history.pickWorkout}>
-        <List>
-          {database.workouts.map((workout) => (
+      {existing ? (
+        <Section header={S.history.pickWorkout} footer={S.history.dayTaken}>
+          <List>
             <Row
-              key={workout.id}
-              title={workout.name}
-              subtitle={workout.subtitle || undefined}
+              title={existing.workoutName}
+              subtitle={S.history.openExisting}
               chevron
-              disabled={tooFar}
-              onClick={() => void choose(workout.id)}
+              onClick={() => openSession({ name: 'sessionDetail', sessionId: existing.id })}
             />
-          ))}
-        </List>
-      </Section>
+          </List>
+        </Section>
+      ) : (
+        <Section header={S.history.pickWorkout}>
+          <List>
+            {database.workouts.map((workout) => (
+              <Row
+                key={workout.id}
+                title={workout.name}
+                subtitle={workout.subtitle || undefined}
+                chevron
+                disabled={tooFar}
+                onClick={() => void choose(workout.id)}
+              />
+            ))}
+          </List>
+        </Section>
+      )}
     </Sheet>
   )
 }

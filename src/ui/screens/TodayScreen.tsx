@@ -65,7 +65,10 @@ export function TodayScreen() {
         title={S.today.title}
         subtitle={subtitle}
         right={
-          <NavButton onClick={() => pushSheet({ name: 'changeDay' })} label={S.today.changeDay}>
+          <NavButton
+            onClick={() => pushSheet({ name: 'changeWorkout' })}
+            label={S.today.changeWorkout}
+          >
             <Icon name="swap" size={20} />
           </NavButton>
         }
@@ -104,12 +107,12 @@ export function TodayScreen() {
           </Section>
         )}
 
-        <Section>
+        <Section footer={S.today.otherDayFooter}>
           <List>
             <Row
-              title={S.today.changeDay}
+              title={S.today.otherDay}
               chevron
-              onClick={() => pushSheet({ name: 'changeDay' })}
+              onClick={() => pushSheet({ name: 'addPastSession' })}
             />
           </List>
         </Section>
@@ -202,13 +205,18 @@ export function TodayScreen() {
         </Section>
       ) : null}
 
-      <Section>
+      <Section footer={S.today.otherDayFooter}>
         <List>
           <Row
             title={S.history.detailTitle}
             value={capitalize(formatShort(session.date))}
             chevron
             onClick={() => push({ name: 'sessionDetail', sessionId: session.id })}
+          />
+          <Row
+            title={S.today.otherDay}
+            chevron
+            onClick={() => pushSheet({ name: 'addPastSession' })}
           />
         </List>
       </Section>

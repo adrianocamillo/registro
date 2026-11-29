@@ -1,5 +1,6 @@
-/* "Oggi ho fatto un altro allenamento": scegli il giorno del ciclo e,
-   se vuoi, sposta il ciclo perche' da domani torni in fila. */
+/* "Oggi ho fatto un altro allenamento": scegli quale, e se vuoi sposta
+   il ciclo perche' da domani torni in fila. Cambia l'allenamento di oggi,
+   non la data: per un altro giorno c'e' AddPastSessionSheet. */
 
 import { useState } from 'react'
 import { S } from '@/strings.it'
@@ -11,7 +12,7 @@ import { Sheet } from '@/ui/components/Sheet'
 import { List, Row, Section } from '@/ui/components/List'
 import { Switch } from '@/ui/components/Controls'
 
-export function ChangeDaySheet({ onClose }: { onClose: () => void }) {
+export function ChangeWorkoutSheet({ onClose }: { onClose: () => void }) {
   const database = useStore((state) => state.database)
   const setCycle = useStore((state) => state.setCycle)
   const putSession = useStore((state) => state.putSession)
@@ -38,7 +39,7 @@ export function ChangeDaySheet({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <Sheet title={S.today.changeDayTitle} onClose={onClose}>
+    <Sheet title={S.today.changeWorkoutTitle} onClose={onClose}>
       <Section tight>
         <List>
           {database.cycle.days.map((day, index) => {
@@ -60,7 +61,7 @@ export function ChangeDaySheet({ onClose }: { onClose: () => void }) {
         </List>
       </Section>
 
-      <Section footer={S.today.changeDayFooter}>
+      <Section footer={S.today.changeWorkoutFooter}>
         <List>
           <Row
             title={S.today.moveCycle}

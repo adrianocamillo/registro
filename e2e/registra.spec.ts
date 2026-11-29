@@ -82,3 +82,59 @@ test('aggiunge un allenamento passato dallo storico', async ({ page }, info) => 
 
   expectNoConsoleErrors(errors)
 })
+
+test('da Oggi, cambiare allenamento e cambiare giorno sono due cose distinte', async ({
+  page,
+}, info) => {
+  const errors = watchConsole(page)
+  await openFresh(page)
+
+  // Il bottone in alto a destra cambia l'ALLENAMENTO di oggi.
+  await page.getByRole('button', { name: 'Cambia allenamento' }).click()
+  const scelta = page.getByRole('dialog', { name: 'Che allenamento stai facendo' })
+  await expect(scelta).toBeVisible()
+  await shot(page, info, '22-cambia-allenamento')
+  await scelta.getByRole('button', { name: 'Annulla' }).click()
+  await expect(scelta).toBeHidden()
+
+  // La riga in basso cambia il GIORNO: porta a un'altra data.
+  await page.getByRole('button', { name: 'Registra un altro giorno' }).click()
+  const altroGiorno = page.getByRole('dialog', { name: 'Allenamento passato' })
+  await expect(altroGiorno).toBeVisible()
+  await expect(altroGiorno.getByLabel('Data')).toBeVisible()
+  await shot(page, info, '23-altro-giorno')
+
+  // Registra ieri senza toccare oggi.
+  await altroGiorno.getByLabel('Data').fill('2026-11-21')
+  await altroGiorno.getByRole('button', { name: /^Upper A/ }).click()
+  await expect(page.getByText('0 di 20 serie')).toBeVisible()
+  await page.getByRole('button', { name: /una in più/ }).first().click()
+  await expect(page.getByText('1 di 20 serie')).toBeVisible()
+
+  // Oggi e' rimasto intatto: nessuna seduta aperta.
+  await page.getByRole('button', { name: 'Indietro' }).click()
+  await expect(page.getByRole('button', { name: 'Inizia' })).toBeVisible()
+
+  expectNoConsoleErrors(errors)
+})
+
+test('un giorno non puo avere due sedute', async ({ page }, info) => {
+  const errors = watchConsole(page)
+  await openFresh(page)
+
+  // Apre la seduta di oggi.
+  await page.getByRole('button', { name: 'Inizia' }).click()
+  await expect(page.getByText('0 di 20 serie')).toBeVisible()
+
+  // Prova ad aggiungerne un'altra sulla stessa data.
+  await page.getByRole('button', { name: 'Registra un altro giorno' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Allenamento passato' })
+  await expect(sheet).toBeVisible()
+
+  // Niente elenco di allenamenti: solo quella che c'e' gia'.
+  await expect(sheet.getByText('Quel giorno ha già un allenamento.')).toBeVisible()
+  await expect(sheet.getByRole('button', { name: /Apri la seduta/ })).toBeVisible()
+  await shot(page, info, '24-giorno-occupato')
+
+  expectNoConsoleErrors(errors)
+})
