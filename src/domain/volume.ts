@@ -61,7 +61,8 @@ function emptyVolume(muscleId: MuscleId): MuscleVolume {
   return { muscleId, sets: 0, reps: 0, rawSets: 0, rawReps: 0, contributions: [] }
 }
 
-function countsAsSet(weight: number, counting: IndirectCounting): boolean {
+/** Una serie conta per questo muscolo? Le indirette dipendono dall'impostazione. */
+export function countsAsSet(weight: number, counting: IndirectCounting): boolean {
   if (weight <= 0) return false
   if (counting === 'none' && weight < 1) return false
   return true

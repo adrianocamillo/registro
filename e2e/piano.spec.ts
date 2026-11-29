@@ -35,6 +35,10 @@ test('il piano si modifica e il volume cambia di conseguenza', async ({ page }, 
   await page.getByRole('button', { name: /Upper A/ }).click()
   await expect(page.getByLabel('Nome')).toHaveValue('Upper A')
 
+  // Il volume si vede da dentro l'allenamento, contato sulle volte nel ciclo.
+  await expect(page.getByText('Con Upper A 2 volte nel ciclo di 8 giorni.')).toBeVisible()
+  await expect(page.getByText('5 muscoli su 7 nel range')).toBeVisible()
+
   // Togliendo un esercizio, in basso compare cosa cambia.
   await page.getByRole('button', { name: /^Elimina: Decline push-up/ }).first().click()
   await expect(page.getByText('Cambia il volume:')).toBeVisible()
@@ -56,5 +60,29 @@ test('le impostazioni cambiano i valori di riferimento', async ({ page }, info) 
   await expect(page.getByText('MEV').first()).toBeVisible()
   await shot(page, info, '25-volume-ottimale')
 
+  expectNoConsoleErrors(errors)
+})
+
+test('il dettaglio del muscolo dice quali esercizi e in quale allenamento', async ({
+  page,
+}, info) => {
+  const errors = watchConsole(page)
+  await openFresh(page)
+
+  await page.getByRole('button', { name: 'Piano' }).click()
+  await page.getByRole('button', { name: /Volume del piano/ }).click()
+
+  await page.getByRole('button', { name: /^Deltoidi anteriori/ }).click()
+  const dettaglio = page.getByRole('dialog', { name: 'Deltoidi anteriori' })
+  await expect(dettaglio).toBeVisible()
+
+  // Non basta sapere in quale allenamento: servono gli esercizi, uno per riga.
+  await expect(dettaglio.getByText('Upper A \u00b7 2 volte nel ciclo')).toBeVisible()
+  await expect(dettaglio.getByText('Dip', { exact: true })).toBeVisible()
+  await expect(dettaglio.getByText('Decline push-up', { exact: true })).toBeVisible()
+  await expect(dettaglio.getByText('Upper B \u00b7 2 volte nel ciclo')).toBeVisible()
+  await expect(dettaglio.getByText('Pike push-up', { exact: true })).toBeVisible()
+
+  await shot(page, info, '25-muscolo-esercizi')
   expectNoConsoleErrors(errors)
 })

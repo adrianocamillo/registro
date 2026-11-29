@@ -68,23 +68,36 @@ export function CalculatorMuscleSheet({ muscleId, onClose }: Props) {
         </div>
       </Section>
 
-      <Section header={S.calculator.contributions}>
-        <List>
-          {rows.map(({ workout, times, volume }) => (
-            <Row
-              key={workout.id}
-              title={workout.name}
-              subtitle={volume.contributions
-                .map((c) => `${c.name} ×${Math.round((c.rawSets / c.weight) * times)}`)
-                .join(' · ')}
-              value={S.stats.volume.contributionSets(
-                Number((volume.rawSets * times).toFixed(1)),
-              )}
-            />
-          ))}
-          {rows.length === 0 ? <Row title={S.common.nothingYet} /> : null}
-        </List>
-      </Section>
+      {rows.map(({ workout, times, volume }, index) => (
+        <Section
+          key={workout.id}
+          header={`${workout.name} · ${S.calculator.timesInCycle(times)}`}
+          footer={index === rows.length - 1 ? S.calculator.whereFooter(days) : undefined}
+        >
+          <List>
+            {volume.contributions.map((contribution) => (
+              <Row
+                key={contribution.exerciseId}
+                title={contribution.name}
+                subtitle={
+                  contribution.weight < 1 ? S.stats.volume.indirect : undefined
+                }
+                value={S.calculator.setsInCycle(
+                  Math.round((contribution.rawSets / contribution.weight) * times),
+                )}
+              />
+            ))}
+          </List>
+        </Section>
+      ))}
+
+      {rows.length === 0 ? (
+        <Section>
+          <List>
+            <Row title={S.calculator.nowhere} />
+          </List>
+        </Section>
+      ) : null}
     </Sheet>
   )
 }

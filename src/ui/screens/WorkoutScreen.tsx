@@ -8,6 +8,7 @@ import { S } from '@/strings.it'
 import { useStore } from '@/store/useStore'
 import { useNavigation } from '@/ui/navigation'
 import { workoutCountsInCycle, cycleLength } from '@/domain/cycle'
+import { countsAsSet } from '@/domain/volume'
 import { plannedSets, volumeByMuscle } from '@/domain/volume'
 import { roundVolume, volumeStatus } from '@/domain/status'
 import { newId } from '@/domain/sessions'
@@ -18,6 +19,7 @@ import { ActionSheet } from '@/ui/components/Sheet'
 import { Switch } from '@/ui/components/Controls'
 import { Icon } from '@/ui/components/Icon'
 import { DragHandle, ReorderList } from '@/ui/components/ReorderList'
+import { VolumeSummaryLines } from '@/ui/components/VolumeList'
 
 const MAX_ENTRIES_NORMAL_SLOT = 2
 
@@ -40,6 +42,7 @@ export function WorkoutScreen({ workoutId }: { workoutId: string }) {
   const duplicateWorkout = useStore((state) => state.duplicateWorkout)
   const back = useNavigation((state) => state.back)
   const push = useNavigation((state) => state.push)
+  const pushSheet = useNavigation((state) => state.pushSheet)
 
   const [picker, setPicker] = useState<{ slot: number; entryId?: string } | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -63,12 +66,32 @@ export function WorkoutScreen({ workoutId }: { workoutId: string }) {
   // Istantanea di partenza: serve solo per mostrare cosa cambia.
   const baseline = useRef(volumeNow)
 
+  // Solo i muscoli che questo allenamento tocca: gli altri, qui, sono rumore.
+  const touched = useMemo(() => {
+    const workout = database.workouts.find((w) => w.id === workoutId)
+    if (!workout) return []
+    const byId = new Map(database.exercises.map((e) => [e.id, e]))
+    const ids = new Set<string>()
+    for (const slot of workout.slots) {
+      if (slot.optional && !database.settings.includeOptional) continue
+      for (const entry of slot.entries) {
+        const weights = byId.get(entry.exerciseId)?.weights ?? {}
+        for (const [muscleId, weight] of Object.entries(weights)) {
+          if (countsAsSet(weight, database.settings.indirectCounting)) ids.add(muscleId)
+        }
+      }
+    }
+    return database.muscles.filter((muscle) => ids.has(muscle.id))
+  }, [database.exercises, database.muscles, database.settings, database.workouts, workoutId])
+
   if (!workout) {
     back()
     return null
   }
 
   const save = (next: Workout) => void upsertWorkout(next)
+
+  const times = workoutCountsInCycle(database.cycle)[workout.id] ?? 0
 
   const changes = database.muscles
     .map((muscle) => ({
@@ -192,6 +215,33 @@ export function WorkoutScreen({ workoutId }: { workoutId: string }) {
             />
           </div>
         </List>
+      </Section>
+
+      <Section tight>
+        <button
+          type="button"
+          className="card card--button pressable"
+          onClick={() => pushSheet({ name: 'calculator' })}
+        >
+          <div className="card__head">
+            <span className="card__title">{S.plan.workoutVolume}</span>
+            <span className="card__hint">
+              <Icon name="chevronRight" size={14} strokeWidth={2.4} />
+            </span>
+          </div>
+          <p className="card__line">
+            {times > 0
+              ? S.plan.workoutVolumeHow(workout.name, times, days)
+              : S.plan.workoutVolumeUnused(workout.name)}
+          </p>
+          <div className="card__lines">
+            {touched.length > 0 ? (
+              <VolumeSummaryLines muscles={touched} value={(muscle) => volumeNow[muscle.id].sets} />
+            ) : (
+              <span className="footnote">{S.plan.workoutVolumeEmpty}</span>
+            )}
+          </div>
+        </button>
       </Section>
 
       <Section header={S.plan.workouts} footer={warning ?? undefined}>

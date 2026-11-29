@@ -95,6 +95,24 @@ Dove il brief non diceva, ho scelto. Qui c'è cosa e perché.
   propone più l'elenco ma apre quello che c'è: prima creava una seconda seduta sulla stessa
   data, che restava nascosta nello storico e contava due volte nel volume.
 
+## Il volume si vede dove si modifica il piano
+
+- **Dentro il singolo allenamento c'è il riquadro del volume**, non l'elenco completo:
+  tre righe (quante volte quell'allenamento ricorre nel ciclo, quanti muscoli sono nel
+  range, quali no) e un tocco per il dettaglio. L'elenco intero avrebbe raddoppiato la
+  lunghezza di una schermata che è già fatta di slot da trascinare.
+- **Mostra solo i muscoli che quell'allenamento tocca.** Aprendo Upper A, i quadricipiti
+  sono rumore. I numeri però restano quelli del piano intero: è il totale settimanale a
+  dire se ti mancano serie, non il contributo del singolo allenamento.
+- **Il dettaglio di un muscolo elenca gli esercizi, non gli allenamenti.** Prima gli
+  esercizi c'erano, ma schiacciati in un sottotitolo grigio unico (`Dip ×4 · Decline
+  push-up ×3`) che a 390 px era illeggibile: in pratica si vedeva solo il nome
+  dell'allenamento. Ora è una sezione per allenamento e una riga per esercizio, perché la
+  domanda vera è "dove tolgo o aggiungo serie", e si risponde con gli esercizi.
+- **Le serie del dettaglio sono contate sull'intero ciclo**, non a settimana: sono numeri
+  interi e corrispondono a quello che si vede nel piano. Il numero grande in cima resta
+  settimanale, perché è quello che si confronta con l'ottimale.
+
 ## Dettagli di sistema
 
 - **Il service worker si registra subito** (`immediate: true`), non al `load` della finestra:

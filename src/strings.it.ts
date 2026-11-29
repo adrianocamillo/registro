@@ -207,6 +207,13 @@ export const S = {
     library: 'Libreria esercizi',
     calculator: 'Calcolatore di volume',
     planVolume: 'Volume del piano',
+    workoutVolume: 'Volume del piano',
+    workoutVolumeHow: (name: string, times: number, days: number) =>
+      times === 1
+        ? `Con ${name} una volta nel ciclo di ${days} ${plural(days, 'giorno', 'giorni')}.`
+        : `Con ${name} ${times} volte nel ciclo di ${days} ${plural(days, 'giorno', 'giorni')}.`,
+    workoutVolumeUnused: (name: string) => `${name} non è nel ciclo: non conta nel volume.`,
+    workoutVolumeEmpty: 'Nessun esercizio in questo allenamento.',
     settings: 'Impostazioni',
     newWorkout: 'Nuovo allenamento',
     restore: 'Ripristina il piano originale',
@@ -258,6 +265,12 @@ export const S = {
     includeOptional: 'Includi slot opzionali',
     onlyOutOfRange: 'Solo fuori range',
     contributions: 'Da quali allenamenti',
+    timesInCycle: (n: number) =>
+      n === 1 ? 'una volta nel ciclo' : `${n} volte nel ciclo`,
+    setsInCycle: (n: number) => `${n} ${plural(n, 'serie', 'serie')}`,
+    whereFooter: (days: number) =>
+      `Serie contate sull’intero ciclo di ${days} ${plural(days, 'giorno', 'giorni')}.`,
+    nowhere: 'Nessun esercizio del piano allena questo muscolo.',
     applyConfirm: (days: number) =>
       `Applicare la simulazione? Il ciclo passa a ${days} ${plural(days, 'giorno', 'giorni')}. Lo storico non cambia.`,
     noWorkouts: 'Nessun allenamento nel piano.',

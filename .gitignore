@@ -9,3 +9,6 @@ test-results
 .vite
 .claude
 sw-check.mjs
+backup-arretrati.json
+scripts/backup-arretrati.ts
+scripts/verifica-arretrati.ts
