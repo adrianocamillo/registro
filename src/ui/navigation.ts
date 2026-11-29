@@ -53,7 +53,6 @@ interface NavigationState {
   back: () => void
   /** Chiamata dal browser: riallinea la pila alla profondita' della cronologia. */
   syncWithHistory: (depth: number) => void
-  closeSheets: () => void
   currentRoute: () => Route | null
   currentSheet: () => SheetRoute | null
 }
@@ -156,11 +155,6 @@ export const useNavigation = create<NavigationState>((set, get) => ({
     }
 
     set({ tab, stacks, sheets, order })
-  },
-
-  closeSheets() {
-    const count = get().sheets.length
-    if (count > 0) window.history.go(-count)
   },
 
   currentRoute() {

@@ -2,7 +2,6 @@ import { describe, expect, test } from 'vitest'
 import {
   activeSlot,
   addSet,
-  createEmptySession,
   createSessionFromWorkout,
   firstSessionDate,
   lastTimeFor,
@@ -195,10 +194,5 @@ describe('sedute: modifiche immutabili', () => {
     const other = makeSession('2026-11-27', [], { id: 'tre', createdAt: 30 })
     expect(sessionOfDay([first, second, other], '2026-11-28')?.id).toBe('due')
     expect(sessionOfDay([other], '2026-11-28')).toBeNull()
-  })
-
-  test('una seduta libera nasce senza serie e senza piano', () => {
-    const empty = createEmptySession('2026-11-28', 1000)
-    expect(empty).toMatchObject({ workoutId: null, status: 'draft', sets: [] })
   })
 })

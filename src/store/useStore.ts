@@ -224,8 +224,3 @@ export const useStore = create<AppState>((set, get) => ({
     await repository.replaceAll(database)
   },
 }))
-
-/** Solo per i test: sostituisce il livello dati. */
-export function setRepositoryForTests(next: Repository): void {
-  repository = next
-}

@@ -188,9 +188,3 @@ export function loggedSets(sessions: Session[]): CountedSet[] {
   }
   return sets
 }
-
-/* --- Somme di comodo ----------------------------------------------------- */
-
-export function totalRawSets(volume: VolumeByMuscle): number {
-  return MUSCLE_ORDER.reduce((sum, id) => sum + volume[id].rawSets, 0)
-}

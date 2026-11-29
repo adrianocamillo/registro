@@ -6,10 +6,6 @@ import { S } from '@/strings.it'
 import { VolumeRow, type VolumeMetric } from './Volume'
 import { Empty } from './Controls'
 
-export interface VolumeValues {
-  get: (muscle: Muscle) => number
-}
-
 interface VolumeListProps {
   muscles: Muscle[]
   value: (muscle: Muscle) => number

@@ -53,22 +53,6 @@ export function createSessionFromWorkout(
   }
 }
 
-/** Una seduta senza piano, da riempire a mano. */
-export function createEmptySession(date: LocalDate, now: number = Date.now()): Session {
-  return {
-    id: newId('ses'),
-    date,
-    workoutId: null,
-    workoutName: 'Allenamento libero',
-    status: 'draft',
-    note: '',
-    discomfort: [],
-    sets: [],
-    createdAt: now,
-    updatedAt: now,
-  }
-}
-
 export function isRecorded(set: SetEntry): boolean {
   return !set.skipped && set.reps !== null
 }
