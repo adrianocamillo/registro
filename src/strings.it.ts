@@ -50,6 +50,7 @@ export const S = {
     search: 'Cerca',
     today: 'Oggi',
     confirmDelete: 'Elimina',
+    more: 'Altro',
   },
 
   today: {
@@ -220,6 +221,7 @@ export const S = {
     cycleStart: 'Inizio del ciclo',
     cycleLength: (n: number) => `${n} ${plural(n, 'giorno', 'giorni')}`,
     rest: 'Riposo',
+    cycleDay: (n: number) => `Giorno ${n}`,
     addCycleDay: 'Aggiungi un giorno',
     removeCycleDay: 'Rimuovi',
     workoutName: 'Nome',

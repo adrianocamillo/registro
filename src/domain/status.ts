@@ -57,3 +57,24 @@ export function barScaleMax(muscle: Muscle, ...values: number[]): number {
   const highest = Math.max(muscle.mrv, muscle.mavMax, ...values.filter((v) => Number.isFinite(v)))
   return Math.max(1, Math.ceil(highest * 1.12))
 }
+
+export interface VolumeSummary {
+  inRange: Muscle[]
+  outOfRange: Muscle[]
+  total: number
+}
+
+/** Quanti muscoli sono nel range, e quali no. Sempre sui valori arrotondati. */
+export function summarizeVolume(
+  muscles: Muscle[],
+  valueOf: (muscle: Muscle) => number,
+): VolumeSummary {
+  const inRange: Muscle[] = []
+  const outOfRange: Muscle[] = []
+  for (const muscle of muscles) {
+    const info = volumeStatus(roundVolume(valueOf(muscle)), muscle)
+    if (info.status === 'in') inRange.push(muscle)
+    else outOfRange.push(muscle)
+  }
+  return { inRange, outOfRange, total: muscles.length }
+}

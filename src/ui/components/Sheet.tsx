@@ -11,10 +11,12 @@ interface SheetProps {
   onClose: () => void
   left?: ReactNode
   right?: ReactNode
+  /** Azione principale, in fondo: si raggiunge col pollice. */
+  footer?: ReactNode
   children: ReactNode
 }
 
-export function Sheet({ title, onClose, left, right, children }: SheetProps) {
+export function Sheet({ title, onClose, left, right, footer, children }: SheetProps) {
   const sheetRef = useRef<HTMLDivElement>(null)
   const startY = useRef<number | null>(null)
   const [offset, setOffset] = useState(0)
@@ -72,6 +74,7 @@ export function Sheet({ title, onClose, left, right, children }: SheetProps) {
           </div>
         </div>
         <div className="sheet__body">{children}</div>
+        {footer ? <div className="sheet__footer">{footer}</div> : null}
       </div>
     </>
   )

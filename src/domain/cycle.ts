@@ -64,3 +64,47 @@ export function currentCycleRange(
   const from = addDays(date, -index)
   return { from, to: addDays(from, Math.max(length - 1, 0)) }
 }
+
+/**
+ * Costruisce i giorni di un ciclo da "quante volte ogni allenamento" e
+ * "quanti giorni dura". Gli allenamenti si alternano a giro, i riposi si
+ * distribuiscono il piu' regolarmente possibile.
+ */
+export function buildCycleDays(
+  counts: Record<string, number>,
+  days: number,
+  order: string[],
+): CycleDay[] {
+  const total = Math.max(1, Math.round(days))
+  const queue: string[] = []
+  const remaining = new Map(order.map((id) => [id, Math.max(0, Math.round(counts[id] ?? 0))]))
+
+  // Giro a turno: A, B, C, A, B, C, ...
+  while ([...remaining.values()].some((n) => n > 0)) {
+    for (const id of order) {
+      const left = remaining.get(id) ?? 0
+      if (left <= 0) continue
+      queue.push(id)
+      remaining.set(id, left - 1)
+    }
+  }
+
+  const workoutDays = Math.min(queue.length, total)
+  const restCount = total - workoutDays
+  const restAt = new Set<number>()
+  for (let k = 1; k <= restCount; k += 1) {
+    restAt.add(Math.round((k * total) / restCount) - 1)
+  }
+
+  const result: CycleDay[] = []
+  let next = 0
+  for (let index = 0; index < total; index += 1) {
+    if (restAt.has(index) || next >= workoutDays) {
+      result.push({ kind: 'rest' })
+    } else {
+      result.push({ kind: 'workout', workoutId: queue[next]! })
+      next += 1
+    }
+  }
+  return result
+}
