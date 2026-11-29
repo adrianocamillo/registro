@@ -1,0 +1,224 @@
+/* ==========================================================================
+   Token di base. Nessun colore o misura va scritta altrove: solo questi.
+   I colori mappano i colori semantici di sistema iOS, chiaro e scuro.
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+
+  /* --- Tipografia ------------------------------------------------------- */
+  --font-family: -apple-system, 'SF Pro Text', system-ui, 'Helvetica Neue', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Scala iOS, in em rispetto al corpo del testo (17 pt, o il Dynamic Type) */
+  --text-large-title: 2em; /* 34 */
+  --text-title1: 1.647em; /* 28 */
+  --text-title2: 1.294em; /* 22 */
+  --text-title3: 1.176em; /* 20 */
+  --text-headline: 1em; /* 17 semibold */
+  --text-body: 1em; /* 17 */
+  --text-subhead: 0.882em; /* 15 */
+  --text-footnote: 0.765em; /* 13 */
+  --text-caption: 0.706em; /* 12 */
+  --text-caption2: 0.647em; /* 11 */
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* --- Spaziatura, griglia 4 pt ----------------------------------------- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+
+  /* --- Raggi ------------------------------------------------------------ */
+  --r-s: 10px;
+  --r-m: 12px;
+  --r-l: 16px;
+  --r-full: 999px;
+
+  /* --- Misure ----------------------------------------------------------- */
+  --tap-min: 44px;
+  --nav-height: 44px;
+  --tabbar-height: 49px;
+  --hairline: 0.5px;
+  --content-max: 560px;
+
+  /* --- Movimento -------------------------------------------------------- */
+  --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 200ms;
+  --dur-mid: 280ms;
+  --dur-slow: 350ms;
+
+  /* --- Livelli ---------------------------------------------------------- */
+  --z-nav: 10;
+  --z-tabbar: 20;
+  --z-sheet: 40;
+  --z-banner: 50;
+
+  /* --- Colori: tema chiaro --------------------------------------------- */
+  --bg: #ffffff;
+  --bg-secondary: #f2f2f7;
+  --bg-tertiary: #ffffff;
+  --bg-grouped: #f2f2f7;
+  --bg-grouped-secondary: #ffffff;
+  --bg-grouped-tertiary: #f2f2f7;
+
+  --label: #000000;
+  --label-secondary: rgba(60, 60, 67, 0.6);
+  --label-tertiary: rgba(60, 60, 67, 0.3);
+  --label-quaternary: rgba(60, 60, 67, 0.18);
+
+  --separator: rgba(60, 60, 67, 0.29);
+  --separator-opaque: #c6c6c8;
+
+  --fill: rgba(120, 120, 128, 0.2);
+  --fill-secondary: rgba(120, 120, 128, 0.16);
+  --fill-tertiary: rgba(118, 118, 128, 0.12);
+  --fill-quaternary: rgba(116, 116, 128, 0.08);
+
+  /* Accento: un solo colore per tutta l'interazione */
+  --accent: #007aff;
+  --accent-text: #0062cc; /* variante leggibile su sfondo chiaro (AA) */
+  --accent-soft: rgba(0, 122, 255, 0.12);
+
+  --destructive: #ff3b30;
+  --destructive-text: #d70015;
+
+  /* Materiale traslucido di barre e sheet */
+  --material: rgba(249, 249, 249, 0.82);
+  --material-sheet: rgba(255, 255, 255, 0.96);
+  --scrim: rgba(0, 0, 0, 0.32);
+
+  /* Stati del volume. *-fill per barre e pastiglie, *-text per il testo. */
+  --status-under-fill: #ff9500;
+  --status-under-text: #9a5000;
+  --status-in-fill: #34c759;
+  --status-in-text: #1b7f3b;
+  --status-over-fill: #ff9500;
+  --status-over-text: #9a5000;
+  --status-limit-fill: #ff3b30;
+  --status-limit-text: #c00d04;
+
+  /* Grafici */
+  --chart-bar: #007aff;
+  --chart-bar-muted: rgba(0, 122, 255, 0.28);
+  --chart-grid: rgba(60, 60, 67, 0.14);
+  --chart-band: rgba(52, 199, 89, 0.16);
+  --chart-track: rgba(120, 120, 128, 0.16);
+  --chart-marker: rgba(60, 60, 67, 0.75);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-appearance='light']) {
+    --bg: #000000;
+    --bg-secondary: #1c1c1e;
+    --bg-tertiary: #2c2c2e;
+    --bg-grouped: #000000;
+    --bg-grouped-secondary: #1c1c1e;
+    --bg-grouped-tertiary: #2c2c2e;
+
+    --label: #ffffff;
+    --label-secondary: rgba(235, 235, 245, 0.6);
+    --label-tertiary: rgba(235, 235, 245, 0.3);
+    --label-quaternary: rgba(235, 235, 245, 0.16);
+
+    --separator: rgba(84, 84, 88, 0.65);
+    --separator-opaque: #38383a;
+
+    --fill: rgba(120, 120, 128, 0.36);
+    --fill-secondary: rgba(120, 120, 128, 0.32);
+    --fill-tertiary: rgba(118, 118, 128, 0.24);
+    --fill-quaternary: rgba(118, 118, 128, 0.18);
+
+    --accent: #0a84ff;
+    --accent-text: #4da3ff;
+    --accent-soft: rgba(10, 132, 255, 0.22);
+
+    --destructive: #ff453a;
+    --destructive-text: #ff6961;
+
+    --material: rgba(30, 30, 32, 0.82);
+    --material-sheet: rgba(28, 28, 30, 0.96);
+    --scrim: rgba(0, 0, 0, 0.5);
+
+    --status-under-fill: #ff9f0a;
+    --status-under-text: #ffb340;
+    --status-in-fill: #30d158;
+    --status-in-text: #4fe075;
+    --status-over-fill: #ff9f0a;
+    --status-over-text: #ffb340;
+    --status-limit-fill: #ff453a;
+    --status-limit-text: #ff6961;
+
+    --chart-bar: #0a84ff;
+    --chart-bar-muted: rgba(10, 132, 255, 0.34);
+    --chart-grid: rgba(235, 235, 245, 0.16);
+    --chart-band: rgba(48, 209, 88, 0.18);
+    --chart-track: rgba(120, 120, 128, 0.3);
+    --chart-marker: rgba(235, 235, 245, 0.75);
+  }
+}
+
+/* Override manuale da Impostazioni: scuro forzato */
+:root[data-appearance='dark'] {
+  color-scheme: dark;
+
+  --bg: #000000;
+  --bg-secondary: #1c1c1e;
+  --bg-tertiary: #2c2c2e;
+  --bg-grouped: #000000;
+  --bg-grouped-secondary: #1c1c1e;
+  --bg-grouped-tertiary: #2c2c2e;
+
+  --label: #ffffff;
+  --label-secondary: rgba(235, 235, 245, 0.6);
+  --label-tertiary: rgba(235, 235, 245, 0.3);
+  --label-quaternary: rgba(235, 235, 245, 0.16);
+
+  --separator: rgba(84, 84, 88, 0.65);
+  --separator-opaque: #38383a;
+
+  --fill: rgba(120, 120, 128, 0.36);
+  --fill-secondary: rgba(120, 120, 128, 0.32);
+  --fill-tertiary: rgba(118, 118, 128, 0.24);
+  --fill-quaternary: rgba(118, 118, 128, 0.18);
+
+  --accent: #0a84ff;
+  --accent-text: #4da3ff;
+  --accent-soft: rgba(10, 132, 255, 0.22);
+
+  --destructive: #ff453a;
+  --destructive-text: #ff6961;
+
+  --material: rgba(30, 30, 32, 0.82);
+  --material-sheet: rgba(28, 28, 30, 0.96);
+  --scrim: rgba(0, 0, 0, 0.5);
+
+  --status-under-fill: #ff9f0a;
+  --status-under-text: #ffb340;
+  --status-in-fill: #30d158;
+  --status-in-text: #4fe075;
+  --status-over-fill: #ff9f0a;
+  --status-over-text: #ffb340;
+  --status-limit-fill: #ff453a;
+  --status-limit-text: #ff6961;
+
+  --chart-bar: #0a84ff;
+  --chart-bar-muted: rgba(10, 132, 255, 0.34);
+  --chart-grid: rgba(235, 235, 245, 0.16);
+  --chart-band: rgba(48, 209, 88, 0.18);
+  --chart-track: rgba(120, 120, 128, 0.3);
+  --chart-marker: rgba(235, 235, 245, 0.75);
+}
+
+:root[data-appearance='light'] {
+  color-scheme: light;
+}

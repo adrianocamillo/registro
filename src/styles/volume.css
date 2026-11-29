@@ -1,0 +1,304 @@
+/* ==========================================================================
+   Componente "Volume" e grafici. Lo stesso aspetto in Piano, Calcolatore
+   e Statistiche: una sola definizione.
+   ========================================================================== */
+
+.volume-list {
+  background: var(--bg-grouped-secondary);
+  border-radius: var(--r-s);
+  overflow: hidden;
+}
+
+.volume-row {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  width: 100%;
+  text-align: left;
+  background: var(--bg-grouped-secondary);
+  color: var(--label);
+}
+
+.volume-row + .volume-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: var(--sp-4);
+  right: 0;
+  height: var(--hairline);
+  background: var(--separator);
+}
+
+.volume-row__head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+}
+
+.volume-row__name {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-body);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.volume-row__value {
+  font-size: var(--text-title3);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.volume-row__unit {
+  font-size: var(--text-footnote);
+  color: var(--label-secondary);
+  margin-left: var(--sp-1);
+}
+
+.volume-row__chevron {
+  color: var(--label-tertiary);
+  align-self: center;
+}
+
+.volume-row__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+/* --- La barra ----------------------------------------------------------- */
+
+.vbar {
+  position: relative;
+  height: 10px;
+  border-radius: var(--r-full);
+  background: var(--chart-track);
+  overflow: visible;
+}
+
+.vbar__band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--chart-band);
+}
+
+.vbar__fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: var(--r-full);
+  min-width: 3px;
+  transition: width var(--dur-mid) var(--ease-out);
+}
+
+.vbar__fill--under {
+  background: var(--status-under-fill);
+}
+
+.vbar__fill--in {
+  background: var(--status-in-fill);
+}
+
+.vbar__fill--over {
+  background: var(--status-over-fill);
+}
+
+.vbar__fill--limit {
+  background: var(--status-limit-fill);
+}
+
+.vbar__edge {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: var(--hairline);
+  background: var(--label-tertiary);
+}
+
+.vbar__compare {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--chart-marker);
+}
+
+.vbar__clip {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-full);
+  overflow: hidden;
+}
+
+/* --- Stato in parole ---------------------------------------------------- */
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font-size: var(--text-footnote);
+  font-weight: var(--weight-medium);
+}
+
+.status--under,
+.status--over {
+  color: var(--status-under-text);
+}
+
+.status--in {
+  color: var(--status-in-text);
+}
+
+.status--limit {
+  color: var(--status-limit-text);
+}
+
+.status--muted {
+  color: var(--label-secondary);
+  font-weight: var(--weight-regular);
+}
+
+.status__range {
+  font-size: var(--text-footnote);
+  color: var(--label-secondary);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-regular);
+}
+
+/* --- Riga di confronto -------------------------------------------------- */
+
+.compare-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-3);
+  font-size: var(--text-footnote);
+  color: var(--label-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.compare-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.compare-legend__mark {
+  width: 2px;
+  height: 12px;
+  border-radius: 1px;
+  background: var(--chart-marker);
+}
+
+/* --- Grafico a barre ---------------------------------------------------- */
+
+.chart {
+  width: 100%;
+  display: block;
+  touch-action: pan-y;
+}
+
+.chart__grid {
+  stroke: var(--chart-grid);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.chart__band {
+  fill: var(--chart-band);
+}
+
+.chart__bar {
+  fill: var(--chart-bar);
+}
+
+.chart__bar--muted {
+  fill: var(--chart-bar-muted);
+}
+
+.chart__bar--selected {
+  fill: var(--accent);
+}
+
+.chart__label {
+  fill: var(--label-secondary);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart__marker {
+  stroke: var(--chart-marker);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.chart__scrub {
+  stroke: var(--label-tertiary);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.chart-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.chart-readout {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  min-height: 22px;
+  font-size: var(--text-footnote);
+  color: var(--label-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-readout__value {
+  font-size: var(--text-headline);
+  font-weight: var(--weight-semibold);
+  color: var(--label);
+}
+
+/* --- Sparkline ---------------------------------------------------------- */
+
+.spark {
+  width: 64px;
+  height: 24px;
+  flex: none;
+}
+
+.spark__line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.spark__dot {
+  fill: var(--accent);
+}
+
+.delta {
+  font-size: var(--text-footnote);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-medium);
+  color: var(--label-secondary);
+}
+
+.delta--up {
+  color: var(--status-in-text);
+}
+
+.delta--down {
+  color: var(--status-under-text);
+}

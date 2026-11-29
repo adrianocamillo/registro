@@ -1,0 +1,108 @@
+/* Una riga = una serie. Due tap per registrarla: stepper o chip "= ultima". */
+
+import { useMemo } from 'react'
+import { S } from '@/strings.it'
+import { lastTimeFor } from '@/domain/sessions'
+import type { Session, SetEntry } from '@/domain/types'
+import { Stepper } from '@/ui/components/Controls'
+import { Icon } from '@/ui/components/Icon'
+import { useLongPress } from '@/ui/hooks'
+
+const POSITIONS = ['a', 'b', 'c', 'd', 'e', 'f']
+
+interface SetRowProps {
+  set: SetEntry
+  session: Session
+  allSessions: Session[]
+  plannedName?: string
+  onReps: (reps: number | null) => void
+  onLongPress: () => void
+  readOnly?: boolean
+}
+
+export function SetRow({
+  set,
+  session,
+  allSessions,
+  plannedName,
+  onReps,
+  onLongPress,
+  readOnly,
+}: SetRowProps) {
+  const longPress = useLongPress(onLongPress)
+
+  const last = useMemo(
+    () =>
+      lastTimeFor(allSessions, set.exerciseId, {
+        excludeSessionId: session.id,
+        slot: set.slot,
+        before: session.date,
+      }),
+    [allSessions, set.exerciseId, set.slot, session.id, session.date],
+  )
+
+  const position = POSITIONS[set.position] ?? String(set.position + 1)
+  const substituted = set.plannedExerciseId !== null && set.plannedExerciseId !== set.exerciseId
+
+  return (
+    <div className={`set-row${set.skipped ? ' set-row--skipped' : ''}`} {...longPress}>
+      <div className="set-row__main">
+        <div className="set-row__head">
+          <span className="set-row__pos num" aria-hidden="true">
+            {position}
+          </span>
+          <span className="set-row__name">{set.exerciseName}</span>
+        </div>
+        <div className="set-row__meta">
+          {set.variant ? <span className="set-row__variant">{set.variant}</span> : null}
+          {substituted && plannedName ? (
+            <span className="badge">
+              <Icon name="swap" size={12} strokeWidth={2} />
+              {S.today.substituted(plannedName)}
+            </span>
+          ) : null}
+          {set.skipped ? (
+            <span className="badge">{S.today.skipped}</span>
+          ) : last ? (
+            <span className="set-row__last num">{S.today.lastTime(last.reps)}</span>
+          ) : (
+            <span className="set-row__last">{S.today.noLastTime}</span>
+          )}
+          {set.note ? (
+            <span className="badge">
+              <Icon name="note" size={12} strokeWidth={2} />
+              {set.note}
+            </span>
+          ) : null}
+        </div>
+      </div>
+
+      {!set.skipped && !readOnly ? (
+        <div className="set-row__controls">
+          {last && set.reps === null ? (
+            <button
+              type="button"
+              className="chip chip--accent chip--tap num"
+              onClick={() => onReps(last.reps)}
+              aria-label={`${set.exerciseName}: copia ${last.reps}`}
+            >
+              {S.today.copyLast(last.reps)}
+            </button>
+          ) : null}
+          <Stepper
+            value={set.reps}
+            onChange={onReps}
+            label={`${set.exerciseName}, ${S.today.reps}`}
+            max={999}
+          />
+        </div>
+      ) : null}
+
+      {set.skipped && !readOnly ? (
+        <span className="set-row__controls">
+          <span className="chip">—</span>
+        </span>
+      ) : null}
+    </div>
+  )
+}
