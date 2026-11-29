@@ -49,12 +49,24 @@ export function ExerciseDetailScreen({ exerciseId }: { exerciseId: string }) {
   const bars = stats.points.map((point) => ({
     label: formatDayNumeric(point.date),
     value: point.best,
-    caption: `${formatShort(point.date)} · ${S.stats.exercises.average} ${point.average.toFixed(1)}`,
+    caption: `${formatShort(point.date)} · ${S.stats.exercises.average} ${point.average
+      .toFixed(1)
+      .replace('.', ',')}`,
   }))
+
+  // Dove cambia la variante, una riga verticale: i numeri prima e dopo
+  // non sono confrontabili fra loro.
+  const variantMarkers = stats.points
+    .map((point, index) =>
+      index > 0 && point.variant !== stats.points[index - 1]?.variant ? index : -1,
+    )
+    .filter((index) => index >= 0)
 
   const summary = `${name}: migliore serie per seduta. ${stats.points
     .map((point) => `${formatShort(point.date)} ${point.best}`)
-    .join(', ')}.`
+    .join(', ')}.${
+    variantMarkers.length > 0 ? ` ${S.stats.exercises.variantChanged}.` : ''
+  }`
 
   return (
     <Screen
@@ -87,7 +99,12 @@ export function ExerciseDetailScreen({ exerciseId }: { exerciseId: string }) {
       <Section header={S.stats.exercises.perSession}>
         <div className="card">
           {stats.points.length >= 2 ? (
-            <BarChart bars={bars} summary={summary} unit={S.today.reps} />
+            <BarChart
+              bars={bars}
+              summary={summary}
+              unit={S.today.reps}
+              markers={variantMarkers}
+            />
           ) : (
             <p className="card__line">{S.stats.volume.notEnoughData}</p>
           )}
@@ -104,14 +121,20 @@ export function ExerciseDetailScreen({ exerciseId }: { exerciseId: string }) {
         </List>
       </Section>
 
-      <Section header={S.stats.exercises.perSession}>
+      <Section header={S.stats.exercises.sessionList}>
         <List>
           {[...stats.points].reverse().map((point) => (
             <Row
               key={point.sessionId}
               title={formatShort(point.date)}
-              subtitle={point.variant || undefined}
-              value={`${point.best} · ${S.stats.exercises.average} ${point.average.toFixed(1)}`}
+              subtitle={[
+                `${S.stats.exercises.average} ${point.average.toFixed(1).replace('.', ',')}`,
+                `${S.stats.exercises.totalReps.toLowerCase()} ${point.total}`,
+                point.variant || null,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+              value={point.best}
               accessory={
                 point.best === stats.recordForVariant && point.variant === stats.currentVariant ? (
                   <span className="badge badge--accent">{S.stats.exercises.record}</span>

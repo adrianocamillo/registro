@@ -16,6 +16,8 @@ export function expectNoConsoleErrors(errors: string[]): void {
 
 /** Salva uno screenshot in screenshots/<progetto>/<nome>.png */
 export async function shot(page: Page, info: TestInfo, name: string): Promise<void> {
+  // WebKit a volte non ha ancora ridipinto: un attimo e lo screenshot e' pulito.
+  await page.waitForTimeout(200)
   await page.screenshot({
     path: `screenshots/${info.project.name}/${name}.png`,
     animations: 'disabled',

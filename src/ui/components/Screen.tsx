@@ -71,7 +71,11 @@ export function Screen({ id, title, subtitle, left, right, footer, children }: S
         <div className="screen__inner">{children}</div>
       </div>
 
-      {footer ? <div className="screen__inner">{footer}</div> : null}
+      {footer ? (
+        <div className="screen__footer">
+          <div className="screen__inner">{footer}</div>
+        </div>
+      ) : null}
     </section>
   )
 }

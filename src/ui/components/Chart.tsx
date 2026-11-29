@@ -24,9 +24,11 @@ interface BarChartProps {
   summary: string
   unit: string
   format?: (value: number) => string
+  /** Indici davanti ai quali disegnare una riga verticale (cambio variante). */
+  markers?: number[]
 }
 
-export function BarChart({ bars, band, summary, unit, format }: BarChartProps) {
+export function BarChart({ bars, band, summary, unit, format, markers }: BarChartProps) {
   const [selected, setSelected] = useState<number | null>(null)
   const svgRef = useRef<SVGSVGElement>(null)
   const show = format ?? ((value: number) => String(Math.round(value)))
@@ -93,6 +95,17 @@ export function BarChart({ bars, band, summary, unit, format }: BarChartProps) {
         ) : null}
 
         <line className="chart__grid" x1={0} y1={y(0)} x2={WIDTH} y2={y(0)} />
+
+        {(markers ?? []).map((index) => (
+          <line
+            key={`marker-${index}`}
+            className="chart__marker"
+            x1={index * slot}
+            y1={PAD_TOP}
+            x2={index * slot}
+            y2={y(0)}
+          />
+        ))}
 
         {bars.map((bar, index) => {
           const height = Math.max(bar.value > 0 ? 2 : 0, plotHeight * (bar.value / scale))
