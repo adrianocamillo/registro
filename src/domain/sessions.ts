@@ -103,10 +103,19 @@ export function sessionProgress(session: Session): Progress {
   }
 }
 
-/** Il primo slot con una serie ancora da chiudere. */
+/**
+ * Lo slot da fare adesso: il primo con una serie ancora da chiudere, ma solo
+ * dall'ultimo slot in cui hai registrato qualcosa in avanti. Uno slot lasciato
+ * vuoto equivale a saltarlo e non trattiene l'evidenziazione.
+ */
 export function activeSlot(session: Session): number | null {
   const slots = [...new Set(session.sets.map((s) => s.slot))].sort((a, b) => a - b)
+  let lastRecorded = 0
+  for (const set of session.sets) {
+    if (isRecorded(set) && set.slot > lastRecorded) lastRecorded = set.slot
+  }
   for (const slot of slots) {
+    if (slot < lastRecorded) continue
     const sets = session.sets.filter((s) => s.slot === slot)
     if (sets.some((s) => !isResolved(s))) return slot
   }
@@ -198,16 +207,6 @@ export function addSet(session: Session, set: SetEntry): Session {
 
 export function removeSet(session: Session, setId: string): Session {
   return { ...session, sets: session.sets.filter((set) => set.id !== setId) }
-}
-
-/** Salta tutte le serie non ancora registrate di uno slot. */
-export function skipSlot(session: Session, slot: number): Session {
-  return {
-    ...session,
-    sets: session.sets.map((set) =>
-      set.slot === slot && set.reps === null ? { ...set, skipped: true } : set,
-    ),
-  }
 }
 
 /** L'ultima seduta di una certa data: quella a cui si riferisce "Oggi". */

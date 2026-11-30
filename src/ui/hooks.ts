@@ -65,17 +65,21 @@ export function useLongPress(onLongPress: () => void) {
   }
 }
 
-/** Porta in vista un elemento una volta sola, senza strattoni. */
+/**
+ * Porta in vista lo slot attivo solo quando la schermata si apre.
+ * Se lo facesse anche quando lo slot attivo cambia, la pagina scorrerebbe
+ * sotto il dito appena registri una serie, e il tap successivo cadrebbe
+ * su un altro elemento.
+ */
 export function useScrollIntoView<T extends HTMLElement>(active: boolean) {
   const ref = useRef<T>(null)
-  const done = useRef(false)
+  const activeAtMount = useRef(active)
 
   useEffect(() => {
-    if (!active || done.current || !ref.current) return
-    done.current = true
+    if (!activeAtMount.current || !ref.current) return
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     ref.current.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' })
-  }, [active])
+  }, [])
 
   return ref
 }

@@ -54,6 +54,33 @@ test('registra una seduta, sostituisce un esercizio e la chiude', async ({ page 
   expectNoConsoleErrors(errors)
 })
 
+test('registrare una serie non sposta il resto della pagina e non c e il pulsante Salta', async ({ page }) => {
+  const errors = watchConsole(page)
+  await openFresh(page)
+  await page.getByRole('button', { name: 'Inizia' }).click()
+  await expect(page.getByText('0 di 12 serie')).toBeVisible()
+
+  // Per saltare uno slot basta non compilarlo: nessun pulsante dedicato.
+  await expect(page.getByRole('button', { name: 'Salta', exact: true })).toHaveCount(0)
+
+  // Il "+" del secondo slot deve restare dov'e' mentre registro il primo.
+  const secondPlus = page.getByRole('button', { name: /una in più/ }).nth(1)
+  await expect(secondPlus).toBeVisible()
+  const before = await secondPlus.boundingBox()
+
+  await page.getByRole('button', { name: /una in più/ }).first().click()
+  await expect(page.getByText('1 di 12 serie')).toBeVisible()
+  // Il tempo di una eventuale scrollata morbida.
+  await page.waitForTimeout(800)
+
+  const after = await secondPlus.boundingBox()
+  expect(before).not.toBeNull()
+  expect(after?.y).toBeCloseTo(before?.y ?? 0, 0)
+
+  await expect(page.getByRole('button', { name: 'Salta', exact: true })).toHaveCount(0)
+  expectNoConsoleErrors(errors)
+})
+
 test('aggiunge un allenamento passato dallo storico', async ({ page }, info) => {
   const errors = watchConsole(page)
   await openFresh(page)

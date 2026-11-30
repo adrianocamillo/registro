@@ -28,7 +28,6 @@ export const S = {
   actions: {
     start: 'Inizia',
     done: 'Fatto',
-    skip: 'Salta',
     unskip: 'Non saltare',
     finish: 'Termina allenamento',
     save: 'Salva',
@@ -74,7 +73,6 @@ export const S = {
     progress: (done: number, total: number) =>
       `${done} di ${total} ${plural(total, 'serie', 'serie')}`,
     slotDone: 'Fatto',
-    slotSkip: 'Salta lo slot',
     sessionNote: 'Nota della seduta',
     notePlaceholder: 'Come è andata, cosa hai cambiato.',
     discomfort: 'Fastidio',

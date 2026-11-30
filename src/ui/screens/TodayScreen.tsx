@@ -16,7 +16,6 @@ import {
   createSessionFromWorkout,
   sessionOfDay,
   sessionProgress,
-  skipSlot,
   slotNumbers,
   updateSet,
 } from '@/domain/sessions'
@@ -186,7 +185,6 @@ export function TodayScreen() {
             readOnly={closed}
             onReps={(setId, reps) => void save(updateSet(session, setId, { reps, skipped: false }))}
             onSetMenu={setMenuSetId}
-            onClose={() => void save(skipSlot(session, slot))}
           />
         ))}
       </div>
@@ -233,18 +231,19 @@ export function TodayScreen() {
                 pushSheet({ name: 'replaceExercise', sessionId: session.id, setId: menuSet.id })
               },
             },
-            {
-              label: menuSet.skipped ? S.actions.unskip : S.actions.skip,
-              onClick: () => {
-                void save(
-                  updateSet(session, menuSet.id, {
-                    skipped: !menuSet.skipped,
-                    reps: menuSet.skipped ? menuSet.reps : null,
-                  }),
-                )
-                setMenuSetId(null)
-              },
-            },
+            // Per saltare una serie basta non compilarla. Resta solo il modo di
+            // rimettere in gioco una serie che risulta gia' saltata.
+            ...(menuSet.skipped
+              ? [
+                  {
+                    label: S.actions.unskip,
+                    onClick: () => {
+                      void save(updateSet(session, menuSet.id, { skipped: false }))
+                      setMenuSetId(null)
+                    },
+                  },
+                ]
+              : []),
             {
               label: S.actions.note,
               onClick: () => {

@@ -14,7 +14,6 @@ import {
   addSet,
   newId,
   sessionProgress,
-  skipSlot,
   slotNumbers,
   updateSet,
 } from '@/domain/sessions'
@@ -163,7 +162,6 @@ export function SessionDetailScreen({ sessionId }: { sessionId: string }) {
               active={false}
               onReps={(setId, reps) => save(updateSet(session, setId, { reps, skipped: false }))}
               onSetMenu={setMenuSetId}
-              onClose={() => save(skipSlot(session, slot))}
             />
             <button
               type="button"
@@ -207,18 +205,17 @@ export function SessionDetailScreen({ sessionId }: { sessionId: string }) {
                 pushSheet({ name: 'replaceExercise', sessionId, setId: menuSet.id })
               },
             },
-            {
-              label: menuSet.skipped ? S.actions.unskip : S.actions.skip,
-              onClick: () => {
-                save(
-                  updateSet(session, menuSet.id, {
-                    skipped: !menuSet.skipped,
-                    reps: menuSet.skipped ? menuSet.reps : null,
-                  }),
-                )
-                setMenuSetId(null)
-              },
-            },
+            ...(menuSet.skipped
+              ? [
+                  {
+                    label: S.actions.unskip,
+                    onClick: () => {
+                      save(updateSet(session, menuSet.id, { skipped: false }))
+                      setMenuSetId(null)
+                    },
+                  },
+                ]
+              : []),
           ]}
         />
       ) : null}

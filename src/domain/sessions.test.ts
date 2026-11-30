@@ -10,7 +10,6 @@ import {
   sessionsInWindow,
   setsOfSlot,
   removeSet,
-  skipSlot,
   updateSet,
 } from './sessions'
 import { T_EXERCISES, T_WORKOUT, makeSession, makeSet } from './fixtures.test-helpers'
@@ -79,6 +78,42 @@ describe('sedute: avanzamento', () => {
       makeSet('curl', null, { slot: 2 }),
     ])
     expect(activeSlot(s)).toBe(2)
+  })
+
+  test('uno slot lasciato vuoto non trattiene lo slot attivo', () => {
+    const s = makeSession('2026-11-28', [
+      makeSet('push', 10, { slot: 1 }),
+      makeSet('curl', null, { slot: 2 }),
+      makeSet('curl', 8, { slot: 3 }),
+      makeSet('push', null, { slot: 4 }),
+    ])
+    expect(activeSlot(s)).toBe(4)
+  })
+
+  test('uno slot con serie ancora vuote resta attivo finche non lo riempi', () => {
+    const s = makeSession('2026-11-28', [
+      makeSet('push', 10, { slot: 1 }),
+      makeSet('curl', 9, { slot: 2 }),
+      makeSet('curl', null, { slot: 2, position: 1 }),
+      makeSet('push', null, { slot: 3 }),
+    ])
+    expect(activeSlot(s)).toBe(2)
+  })
+
+  test('senza nulla registrato lo slot attivo e il primo', () => {
+    const s = makeSession('2026-11-28', [
+      makeSet('push', null, { slot: 1 }),
+      makeSet('curl', null, { slot: 2 }),
+    ])
+    expect(activeSlot(s)).toBe(1)
+  })
+
+  test('nessuno slot attivo se dopo l ultimo registrato non resta niente', () => {
+    const s = makeSession('2026-11-28', [
+      makeSet('push', null, { slot: 1 }),
+      makeSet('curl', 8, { slot: 2 }),
+    ])
+    expect(activeSlot(s)).toBeNull()
   })
 
   test('nessuno slot attivo quando e tutto chiuso', () => {
@@ -174,18 +209,6 @@ describe('sedute: modifiche immutabili', () => {
     expect(added.sets).toHaveLength(4)
     expect(removeSet(added, 'd').sets).toHaveLength(3)
     expect(original.sets).toHaveLength(3)
-  })
-
-  test('chiudere uno slot salta solo le serie ancora vuote', () => {
-    const closed = skipSlot(original, 1)
-    expect(closed.sets.map((s) => s.skipped)).toEqual([true, true, false])
-  })
-
-  test('chiudere uno slot non cancella i numeri gia registrati', () => {
-    const withReps = updateSet(original, 'a', { reps: 12 })
-    const closed = skipSlot(withReps, 1)
-    expect(closed.sets[0]).toMatchObject({ reps: 12, skipped: false })
-    expect(closed.sets[1]?.skipped).toBe(true)
   })
 
   test('la seduta di un giorno e la piu recente di quel giorno', () => {
