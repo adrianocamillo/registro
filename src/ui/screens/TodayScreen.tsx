@@ -16,7 +16,6 @@ import {
   createSessionFromWorkout,
   sessionOfDay,
   sessionProgress,
-  skipSlot,
   slotNumbers,
   updateSet,
 } from '@/domain/sessions'
@@ -186,7 +185,6 @@ export function TodayScreen() {
             readOnly={closed}
             onReps={(setId, reps) => void save(updateSet(session, setId, { reps, skipped: false }))}
             onSetMenu={setMenuSetId}
-            onClose={() => void save(skipSlot(session, slot))}
           />
         ))}
       </div>

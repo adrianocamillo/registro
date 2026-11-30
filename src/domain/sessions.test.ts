@@ -10,7 +10,6 @@ import {
   sessionsInWindow,
   setsOfSlot,
   removeSet,
-  skipSlot,
   updateSet,
 } from './sessions'
 import { T_EXERCISES, T_WORKOUT, makeSession, makeSet } from './fixtures.test-helpers'
@@ -79,6 +78,18 @@ describe('sedute: avanzamento', () => {
       makeSet('curl', null, { slot: 2 }),
     ])
     expect(activeSlot(s)).toBe(2)
+  })
+
+  test('uno slot lasciato vuoto non trattiene lo slot attivo', () => {
+    // Saltare uno slot vuol dire non riempirlo: l'evidenza segue dove si lavora.
+    const s = makeSession('2026-11-28', [
+      makeSet('push', null, { slot: 1 }),
+      makeSet('curl', null, { slot: 2 }),
+      makeSet('row', 8, { slot: 3 }),
+      makeSet('row', null, { slot: 3, id: 'b2' }),
+      makeSet('calf', null, { slot: 4 }),
+    ])
+    expect(activeSlot(s)).toBe(3)
   })
 
   test('nessuno slot attivo quando e tutto chiuso', () => {
@@ -174,18 +185,6 @@ describe('sedute: modifiche immutabili', () => {
     expect(added.sets).toHaveLength(4)
     expect(removeSet(added, 'd').sets).toHaveLength(3)
     expect(original.sets).toHaveLength(3)
-  })
-
-  test('chiudere uno slot salta solo le serie ancora vuote', () => {
-    const closed = skipSlot(original, 1)
-    expect(closed.sets.map((s) => s.skipped)).toEqual([true, true, false])
-  })
-
-  test('chiudere uno slot non cancella i numeri gia registrati', () => {
-    const withReps = updateSet(original, 'a', { reps: 12 })
-    const closed = skipSlot(withReps, 1)
-    expect(closed.sets[0]).toMatchObject({ reps: 12, skipped: false })
-    expect(closed.sets[1]?.skipped).toBe(true)
   })
 
   test('la seduta di un giorno e la piu recente di quel giorno', () => {

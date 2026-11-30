@@ -1,4 +1,5 @@
-/* Uno slot = una card. Lo slot attivo e' in evidenza e si porta in vista. */
+/* Uno slot = una card. Lo slot attivo e' in evidenza e si porta in vista.
+   Nessun pulsante nell'intestazione: per saltare uno slot non lo si riempie. */
 
 import { S } from '@/strings.it'
 import { isResolved, setsOfSlot } from '@/domain/sessions'
@@ -16,8 +17,6 @@ interface SlotCardProps {
   readOnly?: boolean
   onReps: (setId: string, reps: number | null) => void
   onSetMenu: (setId: string) => void
-  /** Chiude lo slot: le righe rimaste vuote risultano saltate. */
-  onClose: () => void
 }
 
 export function SlotCard({
@@ -29,12 +28,10 @@ export function SlotCard({
   readOnly,
   onReps,
   onSetMenu,
-  onClose,
 }: SlotCardProps) {
   const sets = setsOfSlot(session, slot)
   const optional = sets.some((s) => s.optional)
   const complete = sets.length > 0 && sets.every(isResolved)
-  const anyRecorded = sets.some((s) => !s.skipped && s.reps !== null)
   const ref = useScrollIntoView<HTMLElement>(active)
 
   return (
@@ -49,15 +46,7 @@ export function SlotCard({
           <span className="slot__check" aria-label={S.today.slotDone}>
             <Icon name="checkCircle" size={20} strokeWidth={1.8} />
           </span>
-        ) : readOnly ? null : (
-          <button
-            type="button"
-            className={anyRecorded ? 'chip chip--accent chip--tap' : 'btn btn--plain'}
-            onClick={onClose}
-          >
-            {anyRecorded ? S.today.slotDone : S.actions.skip}
-          </button>
-        )}
+        ) : null}
       </header>
 
       <div className="slot__sets">

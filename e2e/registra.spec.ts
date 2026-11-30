@@ -27,6 +27,9 @@ test('registra una seduta, sostituisce un esercizio e la chiude', async ({ page 
   // Lo slot 1 risulta completo.
   await expect(page.getByLabel('Slot 1').getByLabel('Fatto')).toBeVisible()
 
+  // Niente pulsante Salta negli slot: per saltare non si riempie.
+  await expect(page.getByRole('button', { name: 'Salta', exact: true })).toHaveCount(0)
+
   // Sostituzione di un esercizio dal menu a pressione lunga.
   const row = page.getByText('Dip').first()
   await row.click({ button: 'right' }).catch(() => undefined)

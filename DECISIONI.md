@@ -42,10 +42,14 @@ Dove il brief non diceva, ho scelto. Qui c'è cosa e perché.
 
 ## Registrazione
 
-- **Il bottone dello slot è uno solo.** Si chiama "Salta" finché non hai registrato niente in
-  quello slot, e "Fatto" appena c'è almeno un numero. In entrambi i casi chiude lo slot e le
-  righe rimaste vuote risultano saltate, in modo visibile e reversibile dal menu a pressione
-  lunga. Due bottoni distinti avrebbero fatto la stessa identica cosa.
+- **Lo slot non ha bottoni.** Nell'intestazione c'è solo la spunta quando lo slot è completo.
+  Saltare uno slot vuol dire non riempirlo: niente da premere, niente da sbagliare. Il
+  bottone che c'era prima cambiava nome e forma appena registravi il primo numero, quindi si
+  spostava sotto il dito e un secondo tocco finiva per chiudere lo slot. Per segnare una
+  singola serie come saltata resta il menu a pressione lunga.
+- **L'evidenza segue dove stai lavorando.** Lo slot attivo è il primo ancora da chiudere a
+  partire dall'ultimo in cui hai registrato qualcosa: uno slot lasciato vuoto non la
+  trattiene, altrimenti saltare uno slot bloccherebbe l'evidenza lì per tutta la seduta.
 - **"Ultima volta" guarda prima lo stesso slot** della volta precedente. In un superset ripetuto
   quattro volte in un giorno, il confronto giusto è con la stessa posizione, non con la media.
 - **Niente precompilazione.** Il chip "= 9" copia il valore in un tap, ma solo se lo tocchi.

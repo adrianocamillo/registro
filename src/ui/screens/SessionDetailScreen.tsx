@@ -14,7 +14,6 @@ import {
   addSet,
   newId,
   sessionProgress,
-  skipSlot,
   slotNumbers,
   updateSet,
 } from '@/domain/sessions'
@@ -163,7 +162,6 @@ export function SessionDetailScreen({ sessionId }: { sessionId: string }) {
               active={false}
               onReps={(setId, reps) => save(updateSet(session, setId, { reps, skipped: false }))}
               onSetMenu={setMenuSetId}
-              onClose={() => save(skipSlot(session, slot))}
             />
             <button
               type="button"
