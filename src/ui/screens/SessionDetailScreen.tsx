@@ -33,7 +33,6 @@ export function SessionDetailScreen({ sessionId }: { sessionId: string }) {
   const pushSheet = useNavigation((state) => state.pushSheet)
   const today = useToday()
 
-  const [menuSetId, setMenuSetId] = useState<string | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [addToSlot, setAddToSlot] = useState<number | null>(null)
 
@@ -46,7 +45,6 @@ export function SessionDetailScreen({ sessionId }: { sessionId: string }) {
   const save = (next: Session) => void putSession(next)
   const progress = sessionProgress(session)
   const slots = slotNumbers(session)
-  const menuSet = menuSetId ? session.sets.find((s) => s.id === menuSetId) : null
 
   const appendSet = (slot: number, exerciseId: string) => {
     const exercise = database.exercises.find((e) => e.id === exerciseId)
@@ -160,7 +158,6 @@ export function SessionDetailScreen({ sessionId }: { sessionId: string }) {
               exercises={database.exercises}
               slot={slot}
               onReps={(setId, reps) => save(updateSet(session, setId, { reps, skipped: false }))}
-              onSetMenu={setMenuSetId}
             />
             <button
               type="button"
@@ -184,41 +181,6 @@ export function SessionDetailScreen({ sessionId }: { sessionId: string }) {
           />
         </List>
       </Section>
-
-      {menuSet ? (
-        <ActionSheet
-          message={menuSet.exerciseName}
-          onCancel={() => setMenuSetId(null)}
-          actions={[
-            {
-              label: S.actions.edit,
-              onClick: () => {
-                setMenuSetId(null)
-                pushSheet({ name: 'editSet', sessionId, setId: menuSet.id })
-              },
-            },
-            {
-              label: S.actions.replace,
-              onClick: () => {
-                setMenuSetId(null)
-                pushSheet({ name: 'replaceExercise', sessionId, setId: menuSet.id })
-              },
-            },
-            {
-              label: menuSet.skipped ? S.actions.unskip : S.actions.skip,
-              onClick: () => {
-                save(
-                  updateSet(session, menuSet.id, {
-                    skipped: !menuSet.skipped,
-                    reps: menuSet.skipped ? menuSet.reps : null,
-                  }),
-                )
-                setMenuSetId(null)
-              },
-            },
-          ]}
-        />
-      ) : null}
 
       {addToSlot !== null ? (
         <ActionSheet

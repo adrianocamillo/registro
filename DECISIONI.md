@@ -48,8 +48,12 @@ Dove il brief non diceva, ho scelto. Qui c'è cosa e perché.
   di fila nello stesso punto: se la schermata scorre o una card cambia forma, il tocco
   successivo finisce sull'esercizio sbagliato. Lo stato della seduta si legge dal contatore
   in alto e si chiude con "Termina allenamento".
-- **Saltare uno slot vuol dire non riempirlo.** Per segnare una singola serie come saltata
-  resta il menu a pressione lunga; non serve niente di visibile nella card.
+- **Saltare uno slot vuol dire non riempirlo.** Non c'è un modo per segnare una serie come
+  saltata: non serve niente di visibile nella card.
+- **Nessun menu a pressione lunga, da nessuna parte.** L'app gira nel browser: tenere premuto
+  su un testo lo seleziona, e la selezione si sovrapponeva al menu. Le azioni che passavano di
+  lì (sostituire un esercizio, nota sulla serie, modifica della serie dallo storico) non hanno
+  più un punto d'ingresso; i fogli ci sono ancora nel codice.
 - **"Ultima volta" guarda prima lo stesso slot** della volta precedente. In un superset ripetuto
   quattro volte in un giorno, il confronto giusto è con la stessa posizione, non con la media.
 - **Niente precompilazione.** Il chip "= 9" copia il valore in un tap, ma solo se lo tocchi.

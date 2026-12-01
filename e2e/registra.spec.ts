@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { expectNoConsoleErrors, openFresh, shot, watchConsole } from './helpers'
 
-test('registra una seduta, sostituisce un esercizio e la chiude', async ({ page }, info) => {
+test('registra una seduta e la chiude', async ({ page }, info) => {
   const errors = watchConsole(page)
   await openFresh(page)
 
@@ -30,23 +30,13 @@ test('registra una seduta, sostituisce un esercizio e la chiude', async ({ page 
   // Niente pulsante Salta negli slot: per saltare non si riempie.
   await expect(page.getByRole('button', { name: 'Salta', exact: true })).toHaveCount(0)
 
-  // Sostituzione di un esercizio dal menu a pressione lunga.
+  // Tenere premuto su una riga non apre nessun menu.
   const row = page.getByText('Dip').first()
-  await row.click({ button: 'right' }).catch(() => undefined)
-  await page.waitForTimeout(100)
-
-  // Il menu rapido si apre con la pressione lunga: la si simula.
   await row.dispatchEvent('pointerdown', { clientX: 100, clientY: 300 })
   await page.waitForTimeout(600)
   await row.dispatchEvent('pointerup', { clientX: 100, clientY: 300 })
-  await expect(page.getByRole('button', { name: 'Sostituisci', exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Sostituisci', exact: true }).click()
-
-  await expect(page.getByRole('dialog', { name: 'Sostituisci esercizio' })).toBeVisible()
-  await shot(page, info, '03-sostituisci')
-  await page.getByRole('button', { name: 'Pike push-up' }).click()
-
-  await expect(page.getByText('Pike push-up').first()).toBeVisible()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Sostituisci', exact: true })).toHaveCount(0)
 
   // Chiude la seduta.
   await page.getByRole('button', { name: 'Termina allenamento' }).click()

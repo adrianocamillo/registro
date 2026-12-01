@@ -1,7 +1,6 @@
 /* Piccoli hook condivisi. */
 
-import { useCallback, useEffect, useRef, useState } from 'react'
-import type { PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useState } from 'react'
 import { today as todayDate } from '@/domain/date'
 
 /** La data di oggi, rivista quando l'app torna in primo piano. */
@@ -21,47 +20,5 @@ export function useToday(): string {
   }, [])
 
   return date
-}
-
-const LONG_PRESS_MS = 450
-const MOVE_TOLERANCE = 10
-
-/** Pressione lunga su una riga, senza rompere lo scroll. */
-export function useLongPress(onLongPress: () => void) {
-  const timer = useRef(0)
-  const origin = useRef<{ x: number; y: number } | null>(null)
-  const fired = useRef(false)
-
-  const clear = useCallback(() => {
-    window.clearTimeout(timer.current)
-    timer.current = 0
-    origin.current = null
-  }, [])
-
-  useEffect(() => clear, [clear])
-
-  return {
-    onPointerDown: (event: ReactPointerEvent) => {
-      fired.current = false
-      origin.current = { x: event.clientX, y: event.clientY }
-      timer.current = window.setTimeout(() => {
-        fired.current = true
-        onLongPress()
-      }, LONG_PRESS_MS)
-    },
-    onPointerMove: (event: ReactPointerEvent) => {
-      const start = origin.current
-      if (!start) return
-      if (
-        Math.abs(event.clientX - start.x) > MOVE_TOLERANCE ||
-        Math.abs(event.clientY - start.y) > MOVE_TOLERANCE
-      ) {
-        clear()
-      }
-    },
-    onPointerUp: clear,
-    onPointerCancel: clear,
-    onContextMenu: (event: { preventDefault: () => void }) => event.preventDefault(),
-  }
 }
 

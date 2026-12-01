@@ -33,7 +33,6 @@ export function TodayScreen() {
   const pushSheet = useNavigation((state) => state.pushSheet)
   const push = useNavigation((state) => state.push)
 
-  const [menuSetId, setMenuSetId] = useState<string | null>(null)
   const [confirmFinish, setConfirmFinish] = useState(false)
 
   const session = useMemo(
@@ -120,7 +119,6 @@ export function TodayScreen() {
 
   const progress = sessionProgress(session)
   const closed = session.status === 'closed'
-  const menuSet = menuSetId ? session.sets.find((s) => s.id === menuSetId) : null
 
   return (
     <Screen
@@ -181,7 +179,6 @@ export function TodayScreen() {
             slot={slot}
             readOnly={closed}
             onReps={(setId, reps) => void save(updateSet(session, setId, { reps, skipped: false }))}
-            onSetMenu={setMenuSetId}
           />
         ))}
       </div>
@@ -215,41 +212,6 @@ export function TodayScreen() {
           />
         </List>
       </Section>
-
-      {menuSet ? (
-        <ActionSheet
-          message={menuSet.exerciseName}
-          onCancel={() => setMenuSetId(null)}
-          actions={[
-            {
-              label: S.actions.replace,
-              onClick: () => {
-                setMenuSetId(null)
-                pushSheet({ name: 'replaceExercise', sessionId: session.id, setId: menuSet.id })
-              },
-            },
-            {
-              label: menuSet.skipped ? S.actions.unskip : S.actions.skip,
-              onClick: () => {
-                void save(
-                  updateSet(session, menuSet.id, {
-                    skipped: !menuSet.skipped,
-                    reps: menuSet.skipped ? menuSet.reps : null,
-                  }),
-                )
-                setMenuSetId(null)
-              },
-            },
-            {
-              label: S.actions.note,
-              onClick: () => {
-                setMenuSetId(null)
-                pushSheet({ name: 'setNote', sessionId: session.id, setId: menuSet.id })
-              },
-            },
-          ]}
-        />
-      ) : null}
 
       {confirmFinish ? (
         <ActionSheet

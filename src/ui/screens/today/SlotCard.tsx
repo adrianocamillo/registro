@@ -13,7 +13,6 @@ interface SlotCardProps {
   slot: number
   readOnly?: boolean
   onReps: (setId: string, reps: number | null) => void
-  onSetMenu: (setId: string) => void
 }
 
 export function SlotCard({
@@ -23,7 +22,6 @@ export function SlotCard({
   slot,
   readOnly,
   onReps,
-  onSetMenu,
 }: SlotCardProps) {
   const sets = setsOfSlot(session, slot)
   const optional = sets.some((s) => s.optional)
@@ -47,7 +45,6 @@ export function SlotCard({
             }
             readOnly={readOnly}
             onReps={(reps) => onReps(set.id, reps)}
-            onLongPress={() => onSetMenu(set.id)}
           />
         ))}
       </div>

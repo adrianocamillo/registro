@@ -28,8 +28,6 @@ export const S = {
   actions: {
     start: 'Inizia',
     done: 'Fatto',
-    skip: 'Salta',
-    unskip: 'Non saltare',
     finish: 'Termina allenamento',
     save: 'Salva',
     cancel: 'Annulla',
@@ -37,9 +35,7 @@ export const S = {
     back: 'Indietro',
     apply: 'Applica al ciclo',
     delete: 'Elimina',
-    edit: 'Modifica',
     add: 'Aggiungi',
-    replace: 'Sostituisci',
     note: 'Nota',
     restore: 'Ripristina',
     reopen: 'Riapri',

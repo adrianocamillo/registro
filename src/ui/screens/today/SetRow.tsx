@@ -6,7 +6,6 @@ import { lastTimeFor } from '@/domain/sessions'
 import type { Session, SetEntry } from '@/domain/types'
 import { Stepper } from '@/ui/components/Controls'
 import { Icon } from '@/ui/components/Icon'
-import { useLongPress } from '@/ui/hooks'
 
 const POSITIONS = ['a', 'b', 'c', 'd', 'e', 'f']
 
@@ -16,7 +15,6 @@ interface SetRowProps {
   allSessions: Session[]
   plannedName?: string
   onReps: (reps: number | null) => void
-  onLongPress: () => void
   readOnly?: boolean
 }
 
@@ -26,11 +24,8 @@ export function SetRow({
   allSessions,
   plannedName,
   onReps,
-  onLongPress,
   readOnly,
 }: SetRowProps) {
-  const longPress = useLongPress(onLongPress)
-
   const last = useMemo(
     () =>
       lastTimeFor(allSessions, set.exerciseId, {
@@ -45,7 +40,7 @@ export function SetRow({
   const substituted = set.plannedExerciseId !== null && set.plannedExerciseId !== set.exerciseId
 
   return (
-    <div className={`set-row${set.skipped ? ' set-row--skipped' : ''}`} {...longPress}>
+    <div className={`set-row${set.skipped ? ' set-row--skipped' : ''}`}>
       <div className="set-row__main">
         <div className="set-row__head">
           <span className="set-row__pos num" aria-hidden="true">
