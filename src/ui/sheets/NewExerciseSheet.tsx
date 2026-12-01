@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { S } from '@/strings.it'
 import { useStore } from '@/store/useStore'
 import { MUSCLE_ORDER } from '@/domain/muscles'
-import { newId, updateSet } from '@/domain/sessions'
+import { addExercise, newId, updateSet } from '@/domain/sessions'
 import type { Exercise, MuscleId, MuscleWeights } from '@/domain/types'
 import { Sheet } from '@/ui/components/Sheet'
 import { List, Row, Section } from '@/ui/components/List'
@@ -55,17 +55,18 @@ export function NewExerciseSheet({ forSetId, sessionId, onClose }: Props) {
     }
     await upsertExercise(exercise)
 
-    if (forSetId && sessionId) {
-      const session = database.sessions.find((s) => s.id === sessionId)
-      if (session) {
-        await putSession(
-          updateSet(session, forSetId, {
-            exerciseId: exercise.id,
-            exerciseName: exercise.name,
-            variant: exercise.variant,
-          }),
-        )
-      }
+    // Con una serie da cambiare la sostituisce; senza, lo aggiunge alla seduta.
+    const session = sessionId ? database.sessions.find((s) => s.id === sessionId) : undefined
+    if (session) {
+      await putSession(
+        forSetId
+          ? updateSet(session, forSetId, {
+              exerciseId: exercise.id,
+              exerciseName: exercise.name,
+              variant: exercise.variant,
+            })
+          : addExercise(session, exercise),
+      )
     }
     onClose()
   }

@@ -177,6 +177,58 @@ export function updateSet(
   }
 }
 
+/** Uno slot fatto solo di serie fuori dal piano: roba aggiunta durante la seduta. */
+export function isExtraSlot(session: Session, slot: number): boolean {
+  const sets = setsOfSlot(session, slot)
+  return sets.length > 0 && sets.every((s) => s.plannedExerciseId === null)
+}
+
+/**
+ * Lo slot dove finiscono gli esercizi aggiunti durante la seduta: dopo quelli
+ * del piano, cosi' restano in fondo e non si mescolano. Sono tutti li' dentro:
+ * il secondo esercizio aggiunto si mette in fila sotto al primo.
+ */
+export function extraSlotNumber(session: Session): number {
+  const slots = slotNumbers(session)
+  const last = slots[slots.length - 1]
+  if (last !== undefined && isExtraSlot(session, last)) return last
+  return (last ?? 0) + 1
+}
+
+/**
+ * Una serie non prevista dal piano: plannedExerciseId resta vuoto, ed e' questo
+ * a distinguerla da quelle che il piano aveva messo li'.
+ */
+export function newSetFor(
+  session: Session,
+  slot: number,
+  exercise: Pick<Exercise, 'id' | 'name' | 'variant'>,
+): SetEntry {
+  return {
+    id: newId('set'),
+    slot,
+    position: session.sets.filter((s) => s.slot === slot).length,
+    exerciseId: exercise.id,
+    plannedExerciseId: null,
+    exerciseName: exercise.name,
+    variant: exercise.variant,
+    targetReps: '',
+    technique: '',
+    reps: null,
+    skipped: false,
+    note: '',
+    optional: false,
+  }
+}
+
+/** Aggiunge un esercizio alla seduta, in fondo, pronto da riempire. */
+export function addExercise(
+  session: Session,
+  exercise: Pick<Exercise, 'id' | 'name' | 'variant'>,
+): Session {
+  return addSet(session, newSetFor(session, extraSlotNumber(session), exercise))
+}
+
 export function addSet(session: Session, set: SetEntry): Session {
   return { ...session, sets: [...session.sets, set] }
 }

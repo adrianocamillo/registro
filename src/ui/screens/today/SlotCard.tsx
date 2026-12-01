@@ -2,7 +2,7 @@
    automatico: le card restano tutte aperte e si riempiono quando capita. */
 
 import { S } from '@/strings.it'
-import { setsOfSlot } from '@/domain/sessions'
+import { isExtraSlot, setsOfSlot } from '@/domain/sessions'
 import type { Exercise, Session } from '@/domain/types'
 import { SetRow } from './SetRow'
 
@@ -27,7 +27,8 @@ export function SlotCard({
 }: SlotCardProps) {
   const sets = setsOfSlot(session, slot)
   const optional = sets.some((s) => s.optional)
-  const title = optional ? S.today.finalRound : S.today.slot(slot)
+  const extra = isExtraSlot(session, slot)
+  const title = optional ? S.today.finalRound : extra ? S.today.extraSlot : S.today.slot(slot)
 
   return (
     <section className="slot" aria-label={title}>

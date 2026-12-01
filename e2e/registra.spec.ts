@@ -30,6 +30,20 @@ test('registra una seduta, sostituisce un esercizio e la chiude', async ({ page 
   // Niente pulsante Salta negli slot: per saltare non si riempie.
   await expect(page.getByRole('button', { name: 'Salta', exact: true })).toHaveCount(0)
 
+  // Un esercizio in piu', deciso mentre ci si allena.
+  await page.getByRole('button', { name: 'Aggiungi un esercizio' }).click()
+  const aggiungi = page.getByRole('dialog', { name: 'Aggiungi un esercizio' })
+  await expect(aggiungi).toBeVisible()
+  await shot(page, info, '08-aggiungi-esercizio')
+  await aggiungi.getByRole('button', { name: 'Chin-up', exact: true }).click()
+
+  // Finisce in fondo, nel gruppo "In piu'", e il conto delle serie cresce.
+  const inPiu = page.getByLabel('In più')
+  await expect(inPiu.getByText('Chin-up')).toBeVisible()
+  await expect(page.getByText('2 di 13 serie')).toBeVisible()
+  await inPiu.getByRole('button', { name: /una in più/ }).click()
+  await expect(page.getByText('3 di 13 serie')).toBeVisible()
+
   // Sostituzione di un esercizio dal menu a pressione lunga.
   const row = page.getByText('Dip').first()
   await row.click({ button: 'right' }).catch(() => undefined)

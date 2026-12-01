@@ -36,6 +36,7 @@ export type SheetRoute =
   | { name: 'setNote'; sessionId: string; setId: string }
   | { name: 'pickWorkout'; purpose: 'today' | 'cycle'; dayIndex?: number }
   | { name: 'newExercise'; forSetId?: string; sessionId?: string }
+  | { name: 'addExercise'; sessionId: string }
 
 type Step = { type: 'route'; tab: Tab } | { type: 'sheet' }
 

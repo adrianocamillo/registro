@@ -10,13 +10,7 @@ import { useStore } from '@/store/useStore'
 import { useNavigation } from '@/ui/navigation'
 import { useToday } from '@/ui/hooks'
 import { capitalize, formatDayMonth, formatShort, isValidDate } from '@/domain/date'
-import {
-  addSet,
-  newId,
-  sessionProgress,
-  slotNumbers,
-  updateSet,
-} from '@/domain/sessions'
+import { addSet, newSetFor, sessionProgress, slotNumbers, updateSet } from '@/domain/sessions'
 import type { Session } from '@/domain/types'
 import { Screen, NavButton } from '@/ui/components/Screen'
 import { List, Row, Section } from '@/ui/components/List'
@@ -50,23 +44,11 @@ export function SessionDetailScreen({ sessionId }: { sessionId: string }) {
 
   const appendSet = (slot: number, exerciseId: string) => {
     const exercise = database.exercises.find((e) => e.id === exerciseId)
-    const position = session.sets.filter((s) => s.slot === slot).length
     save(
-      addSet(session, {
-        id: newId('set'),
-        slot,
-        position,
-        exerciseId,
-        plannedExerciseId: null,
-        exerciseName: exercise?.name ?? exerciseId,
-        variant: exercise?.variant ?? '',
-        targetReps: '',
-        technique: '',
-        reps: null,
-        skipped: false,
-        note: '',
-        optional: false,
-      }),
+      addSet(
+        session,
+        newSetFor(session, slot, exercise ?? { id: exerciseId, name: exerciseId, variant: '' }),
+      ),
     )
     setAddToSlot(null)
   }

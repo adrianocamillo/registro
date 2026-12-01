@@ -1,6 +1,7 @@
 /* Un solo sheet alla volta, in cima alla pila. */
 
 import { useNavigation } from '@/ui/navigation'
+import { AddExerciseSheet } from './AddExerciseSheet'
 import { ReplaceExerciseSheet } from './ReplaceExerciseSheet'
 import { NewExerciseSheet } from './NewExerciseSheet'
 import { SessionNoteSheet } from './SessionNoteSheet'
@@ -23,6 +24,8 @@ export function Sheets() {
       return (
         <ReplaceExerciseSheet sessionId={sheet.sessionId} setId={sheet.setId} onClose={back} />
       )
+    case 'addExercise':
+      return <AddExerciseSheet sessionId={sheet.sessionId} onClose={back} />
     case 'newExercise':
       return (
         <NewExerciseSheet forSetId={sheet.forSetId} sessionId={sheet.sessionId} onClose={back} />

@@ -68,6 +68,10 @@ export const S = {
     keepCycle: 'Solo per oggi',
     slot: (n: number) => `Slot ${n}`,
     finalRound: 'Giro finale · opzionale',
+    extraSlot: 'In più',
+    addExercise: 'Aggiungi un esercizio',
+    addExerciseFooter:
+      'Resta in questa seduta: il piano non cambia. Lo stesso esercizio aggiunto due volte fa due serie.',
     lastTime: (reps: number) => `Ultima volta: ${reps}`,
     noLastTime: 'Prima volta',
     copyLast: (reps: number) => `= ${reps}`,

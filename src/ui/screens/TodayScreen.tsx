@@ -13,6 +13,7 @@ import { capitalize, formatShort } from '@/domain/date'
 import { cycleDayFor } from '@/domain/cycle'
 import {
   createSessionFromWorkout,
+  removeSet,
   sessionOfDay,
   sessionProgress,
   slotNumbers,
@@ -186,6 +187,18 @@ export function TodayScreen() {
         ))}
       </div>
 
+      {closed ? null : (
+        <Section tight footer={S.today.addExerciseFooter}>
+          <List>
+            <Row
+              title={S.today.addExercise}
+              centered
+              onClick={() => pushSheet({ name: 'addExercise', sessionId: session.id })}
+            />
+          </List>
+        </Section>
+      )}
+
       {session.discomfort.length > 0 || session.note ? (
         <Section header={S.today.sessionNote}>
           <List>
@@ -247,6 +260,20 @@ export function TodayScreen() {
                 pushSheet({ name: 'setNote', sessionId: session.id, setId: menuSet.id })
               },
             },
+            // Si puo' togliere quello che si e' aggiunto, non quello che il
+            // piano prevede: per quello c'e' la schermata Piano.
+            ...(menuSet.plannedExerciseId === null
+              ? [
+                  {
+                    label: S.history.deleteSet,
+                    destructive: true,
+                    onClick: () => {
+                      void save(removeSet(session, menuSet.id))
+                      setMenuSetId(null)
+                    },
+                  },
+                ]
+              : []),
           ]}
         />
       ) : null}

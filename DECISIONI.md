@@ -48,6 +48,17 @@ Dove il brief non diceva, ho scelto. Qui c'è cosa e perché.
   di fila nello stesso punto: se la schermata scorre o una card cambia forma, il tocco
   successivo finisce sull'esercizio sbagliato. Lo stato della seduta si legge dal contatore
   in alto e si chiude con "Termina allenamento".
+- **Gli esercizi in più si aggiungono durante la seduta e stanno in fondo.** Un solo gruppo,
+  "In più", dopo gli slot del piano: non si mescolano con quello che era previsto e restano
+  righe identiche alle altre, col più e il meno. Lo stesso esercizio aggiunto due volte fa
+  due serie, che è anche il modo per dire "questo l'ho fatto tre volte". Il piano non cambia:
+  per quello c'è la schermata Piano.
+- **Si cancella solo quello che hai aggiunto.** Nel menu a pressione lunga "Elimina la serie"
+  compare sulle righe in più e non su quelle del piano: una riga del piano si toglie dal
+  Piano, non di nascosto durante una seduta.
+- **Una serie si riconosce come aggiunta perché non ha un esercizio previsto alle spalle**
+  (`plannedExerciseId` vuoto). Non è servito un campo nuovo: il dato c'era già, e lo usava
+  anche lo storico per le serie aggiunte a mano.
 - **Saltare uno slot vuol dire non riempirlo.** Per segnare una singola serie come saltata
   resta il menu a pressione lunga; non serve niente di visibile nella card.
 - **"Ultima volta" guarda prima lo stesso slot** della volta precedente. In un superset ripetuto

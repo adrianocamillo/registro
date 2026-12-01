@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest'
 import {
+  addExercise,
   addSet,
+  extraSlotNumber,
   createSessionFromWorkout,
   firstSessionDate,
   lastTimeFor,
@@ -8,6 +10,8 @@ import {
   sessionOfDay,
   sessionsInWindow,
   setsOfSlot,
+  slotNumbers,
+  isExtraSlot,
   removeSet,
   updateSet,
 } from './sessions'
@@ -60,6 +64,51 @@ describe('sedute: avanzamento', () => {
   test('una serie saltata non conta come fatta', () => {
     const s = makeSession('2026-11-28', [makeSet('push', 9, { skipped: true })])
     expect(sessionProgress(s).done).toBe(0)
+  })
+})
+
+describe('sedute: esercizi aggiunti durante l allenamento', () => {
+  const base = createSessionFromWorkout(T_WORKOUT, T_EXERCISES, '2026-11-28', 1000)
+  const neck = T_EXERCISES.find((e) => e.id === 'neck')!
+
+  test('finiscono in uno slot dopo quelli del piano', () => {
+    expect(extraSlotNumber(base)).toBe(3)
+    const next = addExercise(base, neck)
+    expect(slotNumbers(next)).toEqual([1, 2, 3])
+    expect(extraSlotNumber(next)).toBe(3)
+    expect(setsOfSlot(next, 3)).toHaveLength(1)
+  })
+
+  test('la serie aggiunta non risulta prevista dal piano', () => {
+    const added = setsOfSlot(addExercise(base, neck), 3)[0]!
+    expect(added).toMatchObject({
+      exerciseId: 'neck',
+      exerciseName: 'Neck',
+      plannedExerciseId: null,
+      reps: null,
+      optional: false,
+      targetReps: '',
+    })
+  })
+
+  test('lo stesso esercizio aggiunto due volte fa due serie', () => {
+    const twice = addExercise(addExercise(base, neck), neck)
+    expect(setsOfSlot(twice, 3).map((s) => s.position)).toEqual([0, 1])
+    expect(slotNumbers(twice)).toEqual([1, 2, 3])
+    expect(isExtraSlot(twice, 3)).toBe(true)
+    expect(isExtraSlot(twice, 1)).toBe(false)
+  })
+
+  test('una serie in piu da fare entra nel conteggio', () => {
+    expect(sessionProgress(addExercise(base, neck)).total).toBe(
+      sessionProgress(base).total + 1,
+    )
+  })
+
+  test('la seduta di partenza non cambia', () => {
+    const before = base.sets.length
+    addExercise(base, neck)
+    expect(base.sets).toHaveLength(before)
   })
 })
 
