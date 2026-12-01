@@ -12,7 +12,6 @@ import { useToday } from '@/ui/hooks'
 import { capitalize, formatShort } from '@/domain/date'
 import { cycleDayFor } from '@/domain/cycle'
 import {
-  activeSlot,
   createSessionFromWorkout,
   sessionOfDay,
   sessionProgress,
@@ -120,7 +119,6 @@ export function TodayScreen() {
   }
 
   const progress = sessionProgress(session)
-  const current = activeSlot(session)
   const closed = session.status === 'closed'
   const menuSet = menuSetId ? session.sets.find((s) => s.id === menuSetId) : null
 
@@ -181,7 +179,6 @@ export function TodayScreen() {
             allSessions={database.sessions}
             exercises={database.exercises}
             slot={slot}
-            active={!closed && slot === current}
             readOnly={closed}
             onReps={(setId, reps) => void save(updateSet(session, setId, { reps, skipped: false }))}
             onSetMenu={setMenuSetId}

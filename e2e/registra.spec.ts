@@ -11,11 +11,14 @@ test('registra una seduta, sostituisce un esercizio e la chiude', async ({ page 
   await page.getByRole('button', { name: 'Inizia' }).click()
   await expect(page.getByText('0 di 12 serie')).toBeVisible()
 
-  // Prima serie con lo stepper: due tap, una mano.
+  // Prima serie con lo stepper: due tap, una mano. Il piu' si preme di fila
+  // nello stesso punto, quindi non si deve muovere niente sotto il dito.
   const firstPlus = page.getByRole('button', { name: /una in più/ }).first()
+  const prima = await firstPlus.boundingBox()
   await firstPlus.click()
   await firstPlus.click()
   await expect(page.getByText('1 di 12 serie')).toBeVisible()
+  expect(await firstPlus.boundingBox()).toEqual(prima)
 
   // Seconda serie digitando il numero.
   const secondField = page.getByRole('textbox', { name: /Pull-up/ }).first()
@@ -23,9 +26,6 @@ test('registra una seduta, sostituisce un esercizio e la chiude', async ({ page 
   await expect(page.getByText('2 di 12 serie')).toBeVisible()
 
   await shot(page, info, '02-oggi-registrando')
-
-  // Lo slot 1 risulta completo.
-  await expect(page.getByLabel('Slot 1').getByLabel('Fatto')).toBeVisible()
 
   // Niente pulsante Salta negli slot: per saltare non si riempie.
   await expect(page.getByRole('button', { name: 'Salta', exact: true })).toHaveCount(0)

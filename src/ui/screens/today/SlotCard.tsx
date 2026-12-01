@@ -1,11 +1,9 @@
-/* Uno slot = una card. Lo slot attivo e' in evidenza e si porta in vista.
-   Nessun pulsante nell'intestazione: per saltare uno slot non lo si riempie. */
+/* Uno slot = una card. Nessuna evidenza, nessuna spunta, nessuno scorrimento
+   automatico: le card restano tutte aperte e si riempiono quando capita. */
 
 import { S } from '@/strings.it'
-import { isResolved, setsOfSlot } from '@/domain/sessions'
+import { setsOfSlot } from '@/domain/sessions'
 import type { Exercise, Session } from '@/domain/types'
-import { Icon } from '@/ui/components/Icon'
-import { useScrollIntoView } from '@/ui/hooks'
 import { SetRow } from './SetRow'
 
 interface SlotCardProps {
@@ -13,7 +11,6 @@ interface SlotCardProps {
   allSessions: Session[]
   exercises: Exercise[]
   slot: number
-  active: boolean
   readOnly?: boolean
   onReps: (setId: string, reps: number | null) => void
   onSetMenu: (setId: string) => void
@@ -24,29 +21,18 @@ export function SlotCard({
   allSessions,
   exercises,
   slot,
-  active,
   readOnly,
   onReps,
   onSetMenu,
 }: SlotCardProps) {
   const sets = setsOfSlot(session, slot)
   const optional = sets.some((s) => s.optional)
-  const complete = sets.length > 0 && sets.every(isResolved)
-  const ref = useScrollIntoView<HTMLElement>(active)
+  const title = optional ? S.today.finalRound : S.today.slot(slot)
 
   return (
-    <section
-      ref={ref}
-      className={`slot${active ? ' slot--active' : ''}${complete ? ' slot--done' : ''}`}
-      aria-label={optional ? S.today.finalRound : S.today.slot(slot)}
-    >
+    <section className="slot" aria-label={title}>
       <header className="slot__head">
-        <span className="slot__title">{optional ? S.today.finalRound : S.today.slot(slot)}</span>
-        {complete ? (
-          <span className="slot__check" aria-label={S.today.slotDone}>
-            <Icon name="checkCircle" size={20} strokeWidth={1.8} />
-          </span>
-        ) : null}
+        <span className="slot__title">{title}</span>
       </header>
 
       <div className="slot__sets">

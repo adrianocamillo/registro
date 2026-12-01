@@ -59,11 +59,6 @@ export function isRecorded(set: SetEntry): boolean {
   return !set.skipped && set.reps !== null
 }
 
-/** Una serie e' "chiusa" se e' registrata oppure saltata di proposito. */
-export function isResolved(set: SetEntry): boolean {
-  return set.skipped || set.reps !== null
-}
-
 export interface Progress {
   done: number
   total: number
@@ -101,24 +96,6 @@ export function sessionProgress(session: Session): Progress {
     optionalDone,
     optionalTotal,
   }
-}
-
-/**
- * Lo slot in evidenza: il primo con una serie ancora da chiudere, cercato a
- * partire dall'ultimo in cui qualcosa risulta registrato. Uno slot lasciato
- * vuoto non trattiene l'evidenza: saltarlo vuol dire non riempirlo.
- */
-export function activeSlot(session: Session): number | null {
-  const slots = slotNumbers(session)
-  const recorded = slots.filter((slot) =>
-    session.sets.some((s) => s.slot === slot && isRecorded(s)),
-  )
-  const from = recorded.at(-1) ?? slots[0]
-  for (const slot of slots) {
-    if (from !== undefined && slot < from) continue
-    if (session.sets.some((s) => s.slot === slot && !isResolved(s))) return slot
-  }
-  return null
 }
 
 export function slotNumbers(session: Session): number[] {

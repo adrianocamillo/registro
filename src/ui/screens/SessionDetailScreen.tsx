@@ -159,7 +159,6 @@ export function SessionDetailScreen({ sessionId }: { sessionId: string }) {
               allSessions={database.sessions}
               exercises={database.exercises}
               slot={slot}
-              active={false}
               onReps={(setId, reps) => save(updateSet(session, setId, { reps, skipped: false }))}
               onSetMenu={setMenuSetId}
             />

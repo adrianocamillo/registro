@@ -36,14 +36,6 @@
     opacity var(--dur-fast) var(--ease-out);
 }
 
-.slot--active {
-  box-shadow: 0 0 0 2px var(--accent);
-}
-
-.slot--done {
-  opacity: 0.62;
-}
-
 .slot__head {
   display: flex;
   align-items: center;
@@ -58,11 +50,6 @@
   color: var(--label-secondary);
   text-transform: uppercase;
   letter-spacing: 0.04em;
-}
-
-.slot__check {
-  color: var(--status-in-text);
-  display: flex;
 }
 
 .slot__sets {

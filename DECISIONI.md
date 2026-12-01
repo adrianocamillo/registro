@@ -42,14 +42,14 @@ Dove il brief non diceva, ho scelto. Qui c'è cosa e perché.
 
 ## Registrazione
 
-- **Lo slot non ha bottoni.** Nell'intestazione c'è solo la spunta quando lo slot è completo.
-  Saltare uno slot vuol dire non riempirlo: niente da premere, niente da sbagliare. Il
-  bottone che c'era prima cambiava nome e forma appena registravi il primo numero, quindi si
-  spostava sotto il dito e un secondo tocco finiva per chiudere lo slot. Per segnare una
-  singola serie come saltata resta il menu a pressione lunga.
-- **L'evidenza segue dove stai lavorando.** Lo slot attivo è il primo ancora da chiudere a
-  partire dall'ultimo in cui hai registrato qualcosa: uno slot lasciato vuoto non la
-  trattiene, altrimenti saltare uno slot bloccherebbe l'evidenza lì per tutta la seduta.
+- **Durante l'allenamento niente si muove da solo.** Nessuno slot attivo, nessuna spunta di
+  "fatto", nessuno scorrimento automatico, nessun bottone nelle card. Gli slot stanno tutti
+  aperti dall'inizio alla fine e si riempiono in qualsiasi ordine. Il più si preme più volte
+  di fila nello stesso punto: se la schermata scorre o una card cambia forma, il tocco
+  successivo finisce sull'esercizio sbagliato. Lo stato della seduta si legge dal contatore
+  in alto e si chiude con "Termina allenamento".
+- **Saltare uno slot vuol dire non riempirlo.** Per segnare una singola serie come saltata
+  resta il menu a pressione lunga; non serve niente di visibile nella card.
 - **"Ultima volta" guarda prima lo stesso slot** della volta precedente. In un superset ripetuto
   quattro volte in un giorno, il confronto giusto è con la stessa posizione, non con la media.
 - **Niente precompilazione.** Il chip "= 9" copia il valore in un tap, ma solo se lo tocchi.

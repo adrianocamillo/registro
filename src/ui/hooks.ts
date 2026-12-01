@@ -65,17 +65,3 @@ export function useLongPress(onLongPress: () => void) {
   }
 }
 
-/** Porta in vista un elemento una volta sola, senza strattoni. */
-export function useScrollIntoView<T extends HTMLElement>(active: boolean) {
-  const ref = useRef<T>(null)
-  const done = useRef(false)
-
-  useEffect(() => {
-    if (!active || done.current || !ref.current) return
-    done.current = true
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ref.current.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' })
-  }, [active])
-
-  return ref
-}

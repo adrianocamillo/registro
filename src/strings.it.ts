@@ -73,7 +73,6 @@ export const S = {
     copyLast: (reps: number) => `= ${reps}`,
     progress: (done: number, total: number) =>
       `${done} di ${total} ${plural(total, 'serie', 'serie')}`,
-    slotDone: 'Fatto',
     sessionNote: 'Nota della seduta',
     notePlaceholder: 'Come è andata, cosa hai cambiato.',
     discomfort: 'Fastidio',

@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'vitest'
 import {
-  activeSlot,
   addSet,
   createSessionFromWorkout,
   firstSessionDate,
@@ -61,40 +60,6 @@ describe('sedute: avanzamento', () => {
   test('una serie saltata non conta come fatta', () => {
     const s = makeSession('2026-11-28', [makeSet('push', 9, { skipped: true })])
     expect(sessionProgress(s).done).toBe(0)
-  })
-
-  test('lo slot attivo e il primo non chiuso', () => {
-    const s = makeSession('2026-11-28', [
-      makeSet('push', 10, { slot: 1 }),
-      makeSet('curl', null, { slot: 2 }),
-      makeSet('curl', null, { slot: 3 }),
-    ])
-    expect(activeSlot(s)).toBe(2)
-  })
-
-  test('una serie saltata chiude lo slot', () => {
-    const s = makeSession('2026-11-28', [
-      makeSet('push', null, { slot: 1, skipped: true }),
-      makeSet('curl', null, { slot: 2 }),
-    ])
-    expect(activeSlot(s)).toBe(2)
-  })
-
-  test('uno slot lasciato vuoto non trattiene lo slot attivo', () => {
-    // Saltare uno slot vuol dire non riempirlo: l'evidenza segue dove si lavora.
-    const s = makeSession('2026-11-28', [
-      makeSet('push', null, { slot: 1 }),
-      makeSet('curl', null, { slot: 2 }),
-      makeSet('row', 8, { slot: 3 }),
-      makeSet('row', null, { slot: 3, id: 'b2' }),
-      makeSet('calf', null, { slot: 4 }),
-    ])
-    expect(activeSlot(s)).toBe(3)
-  })
-
-  test('nessuno slot attivo quando e tutto chiuso', () => {
-    const s = makeSession('2026-11-28', [makeSet('push', 10, { slot: 1 })])
-    expect(activeSlot(s)).toBeNull()
   })
 })
 
