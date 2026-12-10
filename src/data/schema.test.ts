@@ -10,7 +10,7 @@ import {
 import { SCHEMA_VERSION, seedDatabase } from '@/domain/seed'
 import { makeSession, makeSet } from '@/domain/fixtures.test-helpers'
 import { DEFAULT_MUSCLES } from '@/domain/muscles'
-import { PLAN_1, planOfWorkout } from '@/domain/plans'
+import { CURRENT_PLAN, PLAN_1, planOfWorkout } from '@/domain/plans'
 
 describe('export e import: giro completo', () => {
   test('quello che esce rientra identico', () => {
@@ -159,6 +159,63 @@ describe('import: dalla versione 1 del piano alla 2', () => {
       targetReps: '12-15',
       technique: 'myo-reps',
     })
+  })
+})
+
+describe('import: dalla versione 2 alla 3, la libreria si allarga', () => {
+  /** Un archivio del piano attuale, con un esercizio di serie modificato. */
+  const v2 = {
+    schemaVersion: 2,
+    planVersion: 2,
+    muscles: DEFAULT_MUSCLES,
+    exercises: [
+      // Modificato a mano: la migrazione non ci mette le mani.
+      {
+        id: 'dip',
+        name: 'Dip alle parallele',
+        weights: { chest: 1 },
+        variant: 'con zavorra',
+        note: 'Cintura da 8 kg.',
+        archived: false,
+      },
+      {
+        id: 'lying-neck-curl',
+        name: 'Lying neck curl',
+        weights: {},
+        variant: '',
+        note: '',
+        archived: false,
+      },
+    ],
+    workouts: CURRENT_PLAN.workouts,
+    cycle: { startDate: '2026-11-30', days: CURRENT_PLAN.cycleDays },
+    sessions: [],
+  }
+
+  const migrated = parseDatabase(v2, '2026-12-03').database
+
+  test('Push-up entra in libreria', () => {
+    const pushUp = migrated.exercises.find((e) => e.id === 'push-up')!
+    expect(pushUp.name).toBe('Push-up')
+    expect(pushUp.weights).toEqual({ chest: 1, frontDelts: 0.5, triceps: 0.5 })
+  })
+
+  test('gli esercizi che ci sono restano come li hai lasciati', () => {
+    expect(migrated.exercises.find((e) => e.id === 'dip')).toMatchObject({
+      name: 'Dip alle parallele',
+      variant: 'con zavorra',
+      note: 'Cintura da 8 kg.',
+      weights: { chest: 1 },
+    })
+    expect(migrated.exercises.find((e) => e.id === 'lying-neck-curl')?.name).toBe(
+      'Lying neck curl',
+    )
+  })
+
+  test('il piano non si tocca', () => {
+    expect(migrated.planVersion).toBe(2)
+    expect(migrated.workouts.map((w) => w.id)).toEqual(CURRENT_PLAN.workouts.map((w) => w.id))
+    expect(migrated.cycle.startDate).toBe('2026-11-30')
   })
 })
 

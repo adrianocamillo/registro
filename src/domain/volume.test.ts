@@ -178,16 +178,27 @@ describe('volume previsto: dal piano', () => {
 })
 
 describe('volume registrato: dallo storico', () => {
-  test('salta le serie vuote e quelle saltate', () => {
+  test('salta le serie vuote, quelle saltate e quelle a zero', () => {
     const session = makeSession('2026-11-28', [
       makeSet('push', 10),
       makeSet('push', null),
       makeSet('push', 9, { skipped: true }),
+      makeSet('push', 0),
       makeSet('curl', 8),
     ])
     const sets = loggedSets([session])
     expect(sets).toHaveLength(2)
     expect(sets.map((s) => s.exerciseId)).toEqual(['push', 'curl'])
+  })
+
+  test('una serie a zero non aggiunge volume', () => {
+    const session = makeSession('2026-11-28', [makeSet('push', 0)])
+    const v = volumeByMuscle(loggedSets([session]), T_EXERCISES, {
+      indirectCounting: 'half',
+      days: 7,
+    })
+    expect(v.chest.rawSets).toBe(0)
+    expect(v.chest.contributions).toEqual([])
   })
 
   test('conta l esercizio davvero eseguito, non quello previsto', () => {

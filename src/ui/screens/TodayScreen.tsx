@@ -137,16 +137,10 @@ export function TodayScreen() {
         </NavButton>
       }
       footer={
-        <div className="btn-bar">
-          {closed ? (
-            <button
-              type="button"
-              className="btn btn--grey btn--full"
-              onClick={() => void save({ ...session, status: 'draft' })}
-            >
-              {S.actions.reopen}
-            </button>
-          ) : (
+        // Finito l'allenamento il bottone non serve piu': la seduta resta
+        // modificabile comunque, qui come nello storico.
+        closed ? null : (
+          <div className="btn-bar">
             <button
               type="button"
               className="btn btn--filled btn--full"
@@ -154,15 +148,14 @@ export function TodayScreen() {
             >
               {S.actions.finish}
             </button>
-          )}
-        </div>
+          </div>
+        )
       }
     >
       <Section tight>
         <div className="today-progress">
           <div className="today-progress__line">
             <span className="headline num">{S.today.progress(progress.done, progress.total)}</span>
-            {closed ? <span className="badge badge--accent">{S.actions.done}</span> : null}
           </div>
           <Progress
             value={progress.done}
@@ -180,24 +173,21 @@ export function TodayScreen() {
             allSessions={database.sessions}
             exercises={database.exercises}
             slot={slot}
-            readOnly={closed}
             onReps={(setId, reps) => void save(updateSet(session, setId, { reps, skipped: false }))}
             onSetMenu={setMenuSetId}
           />
         ))}
       </div>
 
-      {closed ? null : (
-        <Section tight footer={S.today.addExerciseFooter}>
-          <List>
-            <Row
-              title={S.today.addExercise}
-              centered
-              onClick={() => pushSheet({ name: 'addExercise', sessionId: session.id })}
-            />
-          </List>
-        </Section>
-      )}
+      <Section tight footer={S.today.addExerciseFooter}>
+        <List>
+          <Row
+            title={S.today.addExercise}
+            centered
+            onClick={() => pushSheet({ name: 'addExercise', sessionId: session.id })}
+          />
+        </List>
+      </Section>
 
       {session.discomfort.length > 0 || session.note ? (
         <Section header={S.today.sessionNote}>

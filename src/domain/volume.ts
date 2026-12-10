@@ -6,6 +6,7 @@
    ========================================================================== */
 
 import { MUSCLE_ORDER } from './muscles'
+import { isRecorded } from './sessions'
 import type {
   Exercise,
   IndirectCounting,
@@ -174,12 +175,12 @@ export function plannedSetsForWorkout(workout: Workout, options: PlannedOptions)
 
 /* --- Sorgente: lo storico ------------------------------------------------ */
 
-/** Conta solo le serie davvero registrate: niente saltate, niente vuote. */
+/** Conta solo le serie davvero fatte: niente saltate, niente vuote, niente zeri. */
 export function loggedSets(sessions: Session[]): CountedSet[] {
   const sets: CountedSet[] = []
   for (const session of sessions) {
     for (const set of session.sets) {
-      if (set.skipped || set.reps === null) continue
+      if (!isRecorded(set)) continue
       sets.push({
         exerciseId: set.exerciseId,
         exerciseName: set.exerciseName,

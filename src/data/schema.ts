@@ -7,7 +7,7 @@
 import { isValidDate } from '@/domain/date'
 import { DEFAULT_MUSCLES, MUSCLE_ORDER } from '@/domain/muscles'
 import { DEFAULT_SETTINGS, SCHEMA_VERSION, seedDatabase } from '@/domain/seed'
-import { withSeedExercises } from '@/domain/exercises'
+import { withMissingSeedExercises, withSeedExercises } from '@/domain/exercises'
 import { CURRENT_PLAN, CURRENT_PLAN_VERSION, copyWorkouts } from '@/domain/plans'
 import type {
   Appearance,
@@ -281,6 +281,19 @@ const MIGRATIONS: Record<number, (raw: RawDatabase) => RawDatabase> = {
       },
       planVersion: CURRENT_PLAN_VERSION,
       schemaVersion: 2,
+    }
+  },
+  // Libreria allargata: Push-up. Non e' in nessun allenamento del piano, e'
+  // li' per quando capita di farne una serie. Gli esercizi che ci sono gia'
+  // restano come sono: si aggiungono soltanto quelli che mancano.
+  2: (raw) => {
+    const current = array(raw.exercises)
+      .map(parseExercise)
+      .filter((e): e is Exercise => e !== null)
+    return {
+      ...raw,
+      exercises: withMissingSeedExercises(current),
+      schemaVersion: 3,
     }
   },
 }

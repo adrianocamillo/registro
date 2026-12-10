@@ -12,7 +12,7 @@ import {
   startOfWeek,
 } from './date'
 import { cycleIndexFor } from './cycle'
-import { isRecorded, sessionsInWindow, sortSessions } from './sessions'
+import { isCounted, isRecorded, sessionsInWindow, sortSessions } from './sessions'
 import { loggedSets, volumeByMuscle } from './volume'
 import type { Period } from './periods'
 import type {
@@ -270,6 +270,7 @@ export function consistencyStats(sessions: Session[], days: number): Consistency
 
   for (const session of sortSessions(sessions)) {
     for (const set of session.sets) {
+      if (!isCounted(set)) continue
       const recorded = isRecorded(set)
       if (set.optional) {
         optionalTotal += 1

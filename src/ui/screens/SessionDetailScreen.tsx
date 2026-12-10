@@ -73,26 +73,23 @@ export function SessionDetailScreen({ sessionId }: { sessionId: string }) {
         </NavButton>
       }
       footer={
-        <div className="btn-bar">
-          <button
-            type="button"
-            className={session.status === 'draft' ? 'btn btn--filled btn--full' : 'btn btn--grey btn--full'}
-            onClick={() =>
-              save({ ...session, status: session.status === 'draft' ? 'closed' : 'draft' })
-            }
-          >
-            {session.status === 'draft' ? S.actions.finish : S.actions.reopen}
-          </button>
-        </div>
+        session.status === 'closed' ? null : (
+          <div className="btn-bar">
+            <button
+              type="button"
+              className="btn btn--filled btn--full"
+              onClick={() => save({ ...session, status: 'closed' })}
+            >
+              {S.actions.finish}
+            </button>
+          </div>
+        )
       }
     >
       <Section tight>
         <div className="today-progress">
           <div className="today-progress__line">
             <span className="headline num">{S.today.progress(progress.done, progress.total)}</span>
-            {session.status === 'draft' ? (
-              <span className="badge badge--accent">{S.history.draft}</span>
-            ) : null}
           </div>
           <Progress
             value={progress.done}

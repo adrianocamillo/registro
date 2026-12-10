@@ -10,7 +10,7 @@ import { DEFAULT_MUSCLES } from './muscles'
 import { today } from './date'
 import type { Cycle, Database, LocalDate, Workout } from './types'
 
-export const SCHEMA_VERSION = 2
+export const SCHEMA_VERSION = 3
 
 export const DEFAULT_SETTINGS = {
   appearance: 'auto',

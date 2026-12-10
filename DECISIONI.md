@@ -48,6 +48,11 @@ Dove il brief non diceva, ho scelto. Qui c'è cosa e perché.
   di fila nello stesso punto: se la schermata scorre o una card cambia forma, il tocco
   successivo finisce sull'esercizio sbagliato. Lo stato della seduta si legge dal contatore
   in alto e si chiude con "Termina allenamento".
+- **Una seduta è sempre modificabile.** Né etichette "bozza", né sola lettura, né "Riapri":
+  una seduta finita si corregge come quella di oggi, in Oggi e nello Storico. "Termina
+  allenamento" serve solo a dire "ho finito": dopo, quel bottone sparisce, e la sua assenza
+  è l'unico segno che serve. Lo stato resta nei dati perché decide se mostrarlo, e non
+  conta in nessuna statistica.
 - **Gli esercizi in più si aggiungono durante la seduta e stanno in fondo.** Un solo gruppo,
   "In più", dopo gli slot del piano: non si mescolano con quello che era previsto e restano
   righe identiche alle altre, col più e il meno. Lo stesso esercizio aggiunto due volte fa
@@ -59,11 +64,29 @@ Dove il brief non diceva, ho scelto. Qui c'è cosa e perché.
 - **Una serie si riconosce come aggiunta perché non ha un esercizio previsto alle spalle**
   (`plannedExerciseId` vuoto). Non è servito un campo nuovo: il dato c'era già, e lo usava
   anche lo storico per le serie aggiunte a mano.
+- **Zero ripetizioni vuol dire non fatta.** Una serie conta come fatta solo da una
+  ripetizione in su: a zero non entra nel contatore, non fa volume, non diventa il
+  riferimento "ultima volta" e non compare nelle statistiche dell'esercizio. Il meno
+  premuto per sbaglio su una serie vuota la portava a zero e la contava come fatta.
+- **Il totale è quello che il piano prevede, più quello che hai fatto in più.** Le serie del
+  piano stanno nel totale anche vuote: sono il programma della giornata. Quelle aggiunte
+  durante la seduta entrano nel totale solo quando hanno delle ripetizioni dentro, così un
+  esercizio aggiunto per sbaglio — o che si scopre essere già nella scheda — si lascia a
+  zero e smette di contare, senza doverlo cancellare.
 - **Saltare uno slot vuol dire non riempirlo.** Per segnare una singola serie come saltata
   resta il menu a pressione lunga; non serve niente di visibile nella card.
 - **"Ultima volta" guarda prima lo stesso slot** della volta precedente. In un superset ripetuto
   quattro volte in un giorno, il confronto giusto è con la stessa posizione, non con la media.
 - **Niente precompilazione.** Il chip "= 9" copia il valore in un tap, ma solo se lo tocchi.
+
+## Libreria esercizi
+
+- **La libreria si allarga con una migrazione che aggiunge soltanto quello che manca.**
+  Gli esercizi già presenti non si toccano, nemmeno se modificati a mano: un nome cambiato
+  o un peso corretto sono scelte di chi si allena. Serve per portare sul telefono un
+  esercizio nuovo senza doverlo creare a mano.
+- **Push-up sta in libreria e in nessun allenamento.** È lì per quando capita di farne una
+  serie, non perché il piano la chieda: si aggiunge alla seduta con "Aggiungi un esercizio".
 
 ## Dati
 

@@ -42,7 +42,6 @@ export const S = {
     replace: 'Sostituisci',
     note: 'Nota',
     restore: 'Ripristina',
-    reopen: 'Riapri',
     duplicate: 'Duplica',
     archive: 'Archivia',
     unarchive: 'Togli dall’archivio',
@@ -92,7 +91,6 @@ export const S = {
     finishBodyPartial: (left: number) =>
       `${left} ${plural(left, 'serie non è', 'serie non sono')} ancora ${plural(left, 'registrata', 'registrate')}. Potrai modificarla dallo storico.`,
     finishBodyFull: 'La seduta resta modificabile dallo storico.',
-    reopened: 'Seduta riaperta',
   },
 
   replace: {
@@ -124,7 +122,6 @@ export const S = {
     dayTaken: 'Quel giorno ha già un allenamento. Puoi aprirlo e correggerlo.',
     openExisting: 'Apri la seduta',
     setsOf: (done: number, total: number) => `${done}/${total} serie`,
-    draft: 'Bozza',
     detailTitle: 'Seduta',
     deleteSession: 'Elimina allenamento',
     deleteConfirm: (date: string) =>

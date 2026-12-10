@@ -55,8 +55,23 @@ export function createSessionFromWorkout(
   }
 }
 
+/**
+ * Una serie registrata e' una serie fatta. Zero ripetizioni vuol dire non
+ * fatta: non conta nel contatore, non entra nel volume, non diventa il
+ * riferimento "ultima volta".
+ */
 export function isRecorded(set: SetEntry): boolean {
-  return !set.skipped && set.reps !== null
+  return !set.skipped && set.reps !== null && set.reps > 0
+}
+
+/**
+ * Se la serie entra nel totale da fare. Quelle del piano ci sono sempre, anche
+ * vuote: sono quello che c'e' in programma. Quelle aggiunte durante la seduta
+ * contano solo quando hanno delle ripetizioni dentro, cosi' una aggiunta per
+ * sbaglio e lasciata vuota e' come se non ci fosse: non c'e' da cancellarla.
+ */
+export function isCounted(set: SetEntry): boolean {
+  return set.plannedExerciseId !== null || isRecorded(set)
 }
 
 export interface Progress {
@@ -71,13 +86,16 @@ export interface Progress {
 
 export function sessionProgress(session: Session): Progress {
   let done = 0
+  let total = 0
   let mainDone = 0
   let mainTotal = 0
   let optionalDone = 0
   let optionalTotal = 0
 
   for (const set of session.sets) {
+    if (!isCounted(set)) continue
     const recorded = isRecorded(set)
+    total += 1
     if (recorded) done += 1
     if (set.optional) {
       optionalTotal += 1
@@ -90,7 +108,7 @@ export function sessionProgress(session: Session): Progress {
 
   return {
     done,
-    total: session.sets.length,
+    total,
     mainDone,
     mainTotal,
     optionalDone,

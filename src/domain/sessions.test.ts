@@ -99,16 +99,48 @@ describe('sedute: esercizi aggiunti durante l allenamento', () => {
     expect(isExtraSlot(twice, 1)).toBe(false)
   })
 
-  test('una serie in piu da fare entra nel conteggio', () => {
-    expect(sessionProgress(addExercise(base, neck)).total).toBe(
-      sessionProgress(base).total + 1,
-    )
+  test('un esercizio aggiunto entra nel conteggio solo quando lo fai', () => {
+    const added = addExercise(base, neck)
+    // Aggiunto e lasciato vuoto: nel conto e' come se non ci fosse.
+    expect(sessionProgress(added).total).toBe(sessionProgress(base).total)
+
+    const setId = setsOfSlot(added, 3)[0]!.id
+    const fatta = updateSet(added, setId, { reps: 12 })
+    expect(sessionProgress(fatta)).toMatchObject({
+      done: 1,
+      total: sessionProgress(base).total + 1,
+    })
   })
 
   test('la seduta di partenza non cambia', () => {
     const before = base.sets.length
     addExercise(base, neck)
     expect(base.sets).toHaveLength(before)
+  })
+})
+
+describe('sedute: zero ripetizioni vuol dire non fatta', () => {
+  test('una serie a zero non conta come fatta', () => {
+    const s = makeSession('2026-11-28', [makeSet('push', 0), makeSet('curl', 10)])
+    expect(sessionProgress(s)).toMatchObject({ done: 1, total: 2 })
+  })
+
+  test('una serie a zero non diventa il riferimento ultima volta', () => {
+    const sessions = [
+      makeSession('2026-11-20', [makeSet('push', 8)]),
+      makeSession('2026-11-27', [makeSet('push', 0)]),
+    ]
+    expect(lastTimeFor(sessions, 'push')).toMatchObject({ reps: 8, date: '2026-11-20' })
+  })
+
+  test('un esercizio aggiunto e lasciato a zero sparisce dal conto', () => {
+    const base = createSessionFromWorkout(T_WORKOUT, T_EXERCISES, '2026-11-28', 1000)
+    const neck = T_EXERCISES.find((e) => e.id === 'neck')!
+    const added = addExercise(base, neck)
+    const setId = setsOfSlot(added, 3)[0]!.id
+    const azzerata = updateSet(added, setId, { reps: 0 })
+    expect(sessionProgress(azzerata).total).toBe(sessionProgress(base).total)
+    expect(sessionProgress(azzerata).done).toBe(0)
   })
 })
 

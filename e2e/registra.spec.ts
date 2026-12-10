@@ -37,12 +37,20 @@ test('registra una seduta, sostituisce un esercizio e la chiude', async ({ page 
   await shot(page, info, '08-aggiungi-esercizio')
   await aggiungi.getByRole('button', { name: 'Chin-up', exact: true }).click()
 
-  // Finisce in fondo, nel gruppo "In piu'", e il conto delle serie cresce.
+  // Finisce in fondo, nel gruppo "In piu'". Finche' e' vuota non conta: entra
+  // nel totale solo quando ci sono delle ripetizioni dentro.
   const inPiu = page.getByLabel('In più')
   await expect(inPiu.getByText('Chin-up')).toBeVisible()
-  await expect(page.getByText('2 di 13 serie')).toBeVisible()
-  await inPiu.getByRole('button', { name: /una in più/ }).click()
+  await expect(page.getByText('2 di 12 serie')).toBeVisible()
+  const piuInPiu = inPiu.getByRole('button', { name: /una in più/ })
+  await piuInPiu.click()
   await expect(page.getByText('3 di 13 serie')).toBeVisible()
+
+  // E tornando a zero torna fuori dal conto: una aggiunta per sbaglio
+  // non obbliga a cancellarla.
+  await inPiu.getByRole('button', { name: /una in meno/ }).click()
+  await expect(page.getByText('2 di 12 serie')).toBeVisible()
+  await piuInPiu.click()
 
   // Sostituzione di un esercizio dal menu a pressione lunga.
   const row = page.getByText('Dip').first()
@@ -62,10 +70,17 @@ test('registra una seduta, sostituisce un esercizio e la chiude', async ({ page 
 
   await expect(page.getByText('Pike push-up').first()).toBeVisible()
 
-  // Chiude la seduta.
+  // Chiude la seduta: il bottone sparisce, ed e' l'unica cosa che cambia.
   await page.getByRole('button', { name: 'Termina allenamento' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Termina allenamento' }).click()
-  await expect(page.getByText('Fatto', { exact: true }).first()).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Termina allenamento' })).toHaveCount(0)
+
+  // Una seduta finita resta modificabile: niente sola lettura, niente "Riapri".
+  const primoCampo = page.getByRole('textbox').first()
+  const valorePrima = await primoCampo.inputValue()
+  await page.getByRole('button', { name: /una in più/ }).first().click()
+  await expect(primoCampo).not.toHaveValue(valorePrima)
+  await expect(page.getByRole('button', { name: 'Aggiungi un esercizio' })).toBeVisible()
 
   await shot(page, info, '04-oggi-chiusa')
   expectNoConsoleErrors(errors)

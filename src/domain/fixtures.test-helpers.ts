@@ -65,7 +65,9 @@ export function makeSet(exerciseId: string, reps: number | null, over: Partial<S
     slot: 1,
     position: 0,
     exerciseId,
-    plannedExerciseId: null,
+    // Per difetto una serie del piano: quelle aggiunte a mano, nei test che
+    // servono, passano plannedExerciseId: null.
+    plannedExerciseId: exerciseId,
     exerciseName: exerciseId,
     variant: '',
     targetReps: '',

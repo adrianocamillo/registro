@@ -9,6 +9,14 @@ import type { Exercise } from './types'
 export const SEED_EXERCISES: Exercise[] = [
   /* --- Spinta ----------------------------------------------------------- */
   {
+    id: 'push-up',
+    name: 'Push-up',
+    weights: { chest: 1, frontDelts: 0.5, triceps: 0.5 },
+    variant: '',
+    note: '',
+    archived: false,
+  },
+  {
     id: 'decline-push-up',
     name: 'Decline push-up',
     weights: { chest: 1, frontDelts: 0.5, triceps: 0.5 },
@@ -177,6 +185,17 @@ export const SEED_EXERCISES: Exercise[] = [
     archived: false,
   },
 ]
+
+/**
+ * Aggiunge alla libreria gli esercizi di partenza che non ci sono. Quelli che
+ * ci sono restano come stanno, anche se modificati a mano: e' il modo di
+ * allargare la libreria senza passare sopra alle scelte di chi usa l'app.
+ */
+export function withMissingSeedExercises(current: Exercise[]): Exercise[] {
+  const known = new Set(current.map((e) => e.id))
+  const missing = SEED_EXERCISES.filter((seed) => !known.has(seed.id))
+  return [...current, ...missing.map((seed) => ({ ...seed, weights: { ...seed.weights } }))]
+}
 
 /**
  * Applica la libreria di partenza a una libreria esistente: aggiorna gli

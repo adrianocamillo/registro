@@ -78,9 +78,6 @@ export function HistoryScreen() {
                       </span>
                     ) : null}
                   </span>
-                  {session.status === 'draft' ? (
-                    <span className="badge badge--accent">{S.history.draft}</span>
-                  ) : null}
                   <span className="list__value num">
                     {S.history.setsOf(progress.done, progress.total)}
                   </span>

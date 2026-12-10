@@ -87,6 +87,15 @@ describe('piano di partenza', () => {
     expect(total).toBe(55)
   })
 
+  test('Push-up e in libreria ma non in nessun allenamento', () => {
+    // C'e' per quando capita di farne una serie, non perche' il piano lo chieda.
+    expect(db.exercises.find((e) => e.id === 'push-up')?.name).toBe('Push-up')
+    const used = new Set(
+      db.workouts.flatMap((w) => w.slots.flatMap((s) => s.entries.map((e) => e.exerciseId))),
+    )
+    expect(used.has('push-up')).toBe(false)
+  })
+
   test('ogni esercizio del piano e in libreria', () => {
     const used = new Set(
       db.workouts.flatMap((w) => w.slots.flatMap((s) => s.entries.map((e) => e.exerciseId))),
