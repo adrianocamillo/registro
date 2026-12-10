@@ -64,6 +64,18 @@ Dove il brief non diceva, ho scelto. Qui c'è cosa e perché.
 - **Una serie si riconosce come aggiunta perché non ha un esercizio previsto alle spalle**
   (`plannedExerciseId` vuoto). Non è servito un campo nuovo: il dato c'era già, e lo usava
   anche lo storico per le serie aggiunte a mano.
+- **I chili stanno sopra allo stepper, e il campo c'è sempre.** Una serie ha due numeri:
+  i chili (banda elastica, manubri, zavorra) e le ripetizioni. Il campo dei chili sta in
+  una riga sua sopra al più e al meno, così lo stepper è sempre nello stesso punto e il
+  nome dell'esercizio non si stringe. Vuoto non ha sfondo: è un suggerimento, non un
+  comando, e per gli esercizi a corpo libero — la maggior parte — resta vuoto per sempre.
+  Numeri interi: le bande elastiche valgono 5, 10, 15, e mezzo chilo non cambia niente.
+- **I chili si ricordano, le ripetizioni no.** Quando una seduta nasce, ogni serie parte
+  coi chili dell'ultima volta che quell'esercizio aveva qualcosa scritto nel campo —
+  anche se quella serie non è stata fatta: la banda che usi è quella comunque. Le
+  ripetizioni invece ripartono vuote ogni volta, perché cambiano ad ogni seduta. Dopo la
+  nascita della seduta nessuno tocca più quel campo da solo: si riempie una volta, e poi
+  è roba di chi si allena.
 - **Zero ripetizioni vuol dire non fatta.** Una serie conta come fatta solo da una
   ripetizione in su: a zero non entra nel contatore, non fa volume, non diventa il
   riferimento "ultima volta" e non compare nelle statistiche dell'esercizio. Il meno

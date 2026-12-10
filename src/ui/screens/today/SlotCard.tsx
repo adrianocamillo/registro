@@ -11,8 +11,8 @@ interface SlotCardProps {
   allSessions: Session[]
   exercises: Exercise[]
   slot: number
-  readOnly?: boolean
   onReps: (setId: string, reps: number | null) => void
+  onWeight: (setId: string, weight: number | null) => void
   onSetMenu: (setId: string) => void
 }
 
@@ -21,8 +21,8 @@ export function SlotCard({
   allSessions,
   exercises,
   slot,
-  readOnly,
   onReps,
+  onWeight,
   onSetMenu,
 }: SlotCardProps) {
   const sets = setsOfSlot(session, slot)
@@ -46,8 +46,8 @@ export function SlotCard({
             plannedName={
               exercises.find((e) => e.id === set.plannedExerciseId)?.name ?? set.plannedExerciseId ?? undefined
             }
-            readOnly={readOnly}
             onReps={(reps) => onReps(set.id, reps)}
+            onWeight={(weight) => onWeight(set.id, weight)}
             onLongPress={() => onSetMenu(set.id)}
           />
         ))}

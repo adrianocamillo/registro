@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { S } from '@/strings.it'
 import { useStore } from '@/store/useStore'
 import { cycleIndexFor, shiftCycleTo } from '@/domain/cycle'
-import { createSessionFromWorkout, sessionOfDay } from '@/domain/sessions'
+import { newSessionFor, sessionOfDay } from '@/domain/sessions'
 import { useToday } from '@/ui/hooks'
 import { Sheet } from '@/ui/components/Sheet'
 import { List, Row, Section } from '@/ui/components/List'
@@ -32,7 +32,7 @@ export function ChangeWorkoutSheet({ onClose }: { onClose: () => void }) {
     if (day.kind === 'workout' && !sessionOfDay(database.sessions, date)) {
       const workout = database.workouts.find((w) => w.id === day.workoutId)
       if (workout) {
-        await putSession(createSessionFromWorkout(workout, database.exercises, date))
+        await putSession(newSessionFor(database, workout, date))
       }
     }
     onClose()

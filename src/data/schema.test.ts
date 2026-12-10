@@ -232,6 +232,28 @@ describe('import: dati di cui non fidarsi', () => {
     expect(result.warnings.join(' ')).toMatch(/data non valida/)
   })
 
+  test('una serie senza chili e a corpo libero, e i chili strani si sistemano', () => {
+    const result = parseDatabase(
+      {
+        schemaVersion: SCHEMA_VERSION,
+        sessions: [
+          {
+            id: 'a',
+            date: '2026-11-28',
+            sets: [
+              { id: 's1', exerciseId: 'dip', reps: 8 },
+              { id: 's2', exerciseId: 'dip', reps: 8, weight: 12 },
+              { id: 's3', exerciseId: 'dip', reps: 8, weight: 'tanti' },
+              { id: 's4', exerciseId: 'dip', reps: 8, weight: -5 },
+            ],
+          },
+        ],
+      },
+      '2026-11-01',
+    )
+    expect(result.database.sessions[0]?.sets.map((s) => s.weight)).toEqual([null, 12, null, 0])
+  })
+
   test('scarta un esercizio senza nome e lo dice', () => {
     const result = parseDatabase(
       { schemaVersion: SCHEMA_VERSION, exercises: [{ id: 'x' }, { id: 'y', name: 'Ok' }] },

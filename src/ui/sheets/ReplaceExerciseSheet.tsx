@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react'
 import { S } from '@/strings.it'
 import { useStore } from '@/store/useStore'
 import { useNavigation } from '@/ui/navigation'
-import { updateSet } from '@/domain/sessions'
+import { lastWeightFor, updateSet } from '@/domain/sessions'
 import type { Exercise } from '@/domain/types'
 import { Sheet } from '@/ui/components/Sheet'
 import { List, Row, Section } from '@/ui/components/List'
@@ -51,6 +51,12 @@ export function ReplaceExerciseSheet({ sessionId, setId, onClose }: Props) {
         exerciseId: exercise.id,
         exerciseName: exercise.name,
         variant: exercise.variant,
+        // I chili erano quelli dell'esercizio di prima: ora valgono quelli
+        // dell'ultima volta con questo, o niente se non c'e' una volta prima.
+        weight: lastWeightFor(database.sessions, exercise.id, {
+          excludeSessionId: session.id,
+          before: session.date,
+        }),
       }),
     )
 

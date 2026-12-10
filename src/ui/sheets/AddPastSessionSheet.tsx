@@ -6,7 +6,7 @@ import { S } from '@/strings.it'
 import { useStore } from '@/store/useStore'
 import { useNavigation } from '@/ui/navigation'
 import { useToday } from '@/ui/hooks'
-import { createSessionFromWorkout, sessionOfDay } from '@/domain/sessions'
+import { newSessionFor, sessionOfDay } from '@/domain/sessions'
 import { Sheet } from '@/ui/components/Sheet'
 import { List, Row, Section } from '@/ui/components/List'
 
@@ -26,7 +26,7 @@ export function AddPastSessionSheet({ onClose }: { onClose: () => void }) {
   const choose = async (workoutId: string) => {
     const workout = database.workouts.find((w) => w.id === workoutId)
     if (!workout || tooFar) return
-    const session = createSessionFromWorkout(workout, database.exercises, date)
+    const session = newSessionFor(database, workout, date)
     await putSession(session)
     openSession({ name: 'sessionDetail', sessionId: session.id })
   }

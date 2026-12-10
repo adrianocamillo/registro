@@ -99,6 +99,11 @@ export interface SetEntry {
   technique: string
   /** Ripetizioni. null = non ancora registrata. */
   reps: number | null
+  /**
+   * Chili: la banda elastica, i manubri, la zavorra. null per gli esercizi a
+   * corpo libero, che sono la maggior parte.
+   */
+  weight: number | null
   skipped: boolean
   note: string
   /** Lo slot era segnato come opzionale nel piano. */

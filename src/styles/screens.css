@@ -133,11 +133,60 @@
   color: var(--label-secondary);
 }
 
+/* I comandi stanno in colonna: i chili sopra, lo stepper sotto. Lo stepper
+   e' sempre nello stesso posto, qualunque cosa ci sia sopra. */
 .set-row__controls {
   display: flex;
-  align-items: center;
-  gap: var(--sp-2);
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--sp-1);
   flex: none;
+}
+
+/* La riga sopra allo stepper: il chip "= 9" e i chili, allineati a destra
+   perche' il campo dei chili non si muova quando il chip compare o va via. */
+.set-row__aside {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  min-height: 28px;
+}
+
+.weight {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  background: var(--fill-tertiary);
+  border-radius: var(--r-s);
+  padding: 4px var(--sp-2);
+}
+
+/* Vuoto resta un suggerimento, non un comando: niente sfondo finche' non
+   c'e' un numero dentro. Lo spazio pero' e' lo stesso, cosi' niente si muove
+   quando i chili compaiono. */
+.weight--empty {
+  background: transparent;
+}
+
+.weight__field {
+  width: 34px;
+  text-align: right;
+  /* 16px e' la soglia sotto la quale iOS ingrandisce la pagina da solo. */
+  font-size: 16px;
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  background: transparent;
+  color: var(--label);
+}
+
+.weight__field--empty {
+  color: var(--label-tertiary);
+}
+
+.weight__unit {
+  font-size: var(--text-footnote);
+  color: var(--label-secondary);
 }
 
 /* --- Storico ------------------------------------------------------------- */

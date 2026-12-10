@@ -3,7 +3,7 @@
    e come si trova il riferimento "ultima volta".
    ========================================================================== */
 
-import type { Exercise, LocalDate, Session, SetEntry, Workout } from './types'
+import type { Database, Exercise, LocalDate, Session, SetEntry, Workout } from './types'
 
 export function newId(prefix: string): string {
   const random = Math.random().toString(36).slice(2, 10)
@@ -34,6 +34,7 @@ export function createSessionFromWorkout(
         targetReps: entry.targetReps,
         technique: entry.technique,
         reps: null,
+        weight: null,
         skipped: false,
         note: '',
         optional: slot.optional,
@@ -60,6 +61,20 @@ export function createSessionFromWorkout(
  * fatta: non conta nel contatore, non entra nel volume, non diventa il
  * riferimento "ultima volta".
  */
+/**
+ * Una seduta nuova dal piano, coi chili dell'ultima volta gia' dentro: la
+ * banda elastica di un esercizio e' sempre la stessa, le ripetizioni no.
+ */
+export function newSessionFor(
+  database: Pick<Database, 'exercises' | 'sessions'>,
+  workout: Workout,
+  date: LocalDate,
+  now?: number,
+): Session {
+  const session = createSessionFromWorkout(workout, database.exercises, date, now)
+  return withRememberedWeights(session, database.sessions)
+}
+
 export function isRecorded(set: SetEntry): boolean {
   return !set.skipped && set.reps !== null && set.reps > 0
 }
@@ -182,6 +197,56 @@ export function lastTimeFor(
   return { reps: chosen.reps, date: session.date, variant: chosen.variant }
 }
 
+/**
+ * I chili dell'ultima volta per un esercizio: quello che si e' scritto nel
+ * campo, l'ultima volta che c'era qualcosa scritto. Non serve che la serie
+ * sia stata fatta: la banda elastica usata e' quella comunque.
+ */
+export function lastWeightFor(
+  sessions: Session[],
+  exerciseId: string,
+  options: { excludeSessionId?: string; before?: LocalDate } = {},
+): number | null {
+  const candidates = sortSessions(
+    sessions.filter((s) => {
+      if (s.id === options.excludeSessionId) return false
+      if (options.before && s.date > options.before) return false
+      return true
+    }),
+  ).reverse()
+
+  for (const session of candidates) {
+    const withWeight = session.sets.filter(
+      (set) => set.exerciseId === exerciseId && set.weight !== null,
+    )
+    const chosen = withWeight[withWeight.length - 1]
+    if (chosen && chosen.weight !== null) return chosen.weight
+  }
+  return null
+}
+
+/**
+ * Riempie i chili rimasti vuoti con quelli dell'ultima volta. Si usa quando
+ * una seduta nasce: dopo, quel campo e' roba di chi si allena e non si tocca
+ * piu' da sole.
+ */
+export function withRememberedWeights(session: Session, sessions: Session[]): Session {
+  return {
+    ...session,
+    sets: session.sets.map((set) =>
+      set.weight !== null
+        ? set
+        : {
+            ...set,
+            weight: lastWeightFor(sessions, set.exerciseId, {
+              excludeSessionId: session.id,
+              before: session.date,
+            }),
+          },
+    ),
+  }
+}
+
 /* --- Modifiche immutabili di una seduta ---------------------------------- */
 
 export function updateSet(
@@ -221,6 +286,7 @@ export function newSetFor(
   session: Session,
   slot: number,
   exercise: Pick<Exercise, 'id' | 'name' | 'variant'>,
+  weight: number | null = null,
 ): SetEntry {
   return {
     id: newId('set'),
@@ -233,6 +299,7 @@ export function newSetFor(
     targetReps: '',
     technique: '',
     reps: null,
+    weight,
     skipped: false,
     note: '',
     optional: false,
@@ -243,8 +310,9 @@ export function newSetFor(
 export function addExercise(
   session: Session,
   exercise: Pick<Exercise, 'id' | 'name' | 'variant'>,
+  weight: number | null = null,
 ): Session {
-  return addSet(session, newSetFor(session, extraSlotNumber(session), exercise))
+  return addSet(session, newSetFor(session, extraSlotNumber(session), exercise, weight))
 }
 
 export function addSet(session: Session, set: SetEntry): Session {

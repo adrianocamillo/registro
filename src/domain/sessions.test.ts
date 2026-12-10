@@ -2,6 +2,9 @@ import { describe, expect, test } from 'vitest'
 import {
   addExercise,
   addSet,
+  lastWeightFor,
+  newSessionFor,
+  withRememberedWeights,
   extraSlotNumber,
   createSessionFromWorkout,
   firstSessionDate,
@@ -16,6 +19,7 @@ import {
   updateSet,
 } from './sessions'
 import { T_EXERCISES, T_WORKOUT, makeSession, makeSet } from './fixtures.test-helpers'
+import type { Session } from './types'
 
 describe('sedute: nascita dal piano', () => {
   test('una voce di slot diventa una serie da registrare', () => {
@@ -141,6 +145,65 @@ describe('sedute: zero ripetizioni vuol dire non fatta', () => {
     const azzerata = updateSet(added, setId, { reps: 0 })
     expect(sessionProgress(azzerata).total).toBe(sessionProgress(base).total)
     expect(sessionProgress(azzerata).done).toBe(0)
+  })
+})
+
+describe('sedute: i chili si ricordano da soli', () => {
+  const database = (sessions: Session[]) => ({ exercises: T_EXERCISES, sessions })
+
+  test('una seduta nuova parte coi chili dell ultima volta', () => {
+    const prima = makeSession('2026-11-20', [makeSet('push', 8, { weight: 10 })])
+    const s = newSessionFor(database([prima]), T_WORKOUT, '2026-11-28', 1000)
+    const pesi = s.sets.map((set) => [set.exerciseId, set.weight])
+    expect(pesi).toEqual([
+      ['push', 10],
+      ['curl', null],
+      ['curl', null],
+    ])
+  })
+
+  test('vale l ultima volta, non la prima', () => {
+    const sessions = [
+      makeSession('2026-11-10', [makeSet('push', 8, { weight: 10 })]),
+      makeSession('2026-11-20', [makeSet('push', 8, { weight: 15 })]),
+    ]
+    expect(lastWeightFor(sessions, 'push')).toBe(15)
+  })
+
+  test('guarda solo indietro nel tempo', () => {
+    const dopo = makeSession('2026-12-01', [makeSet('push', 8, { weight: 20 })])
+    expect(lastWeightFor([dopo], 'push', { before: '2026-11-28' })).toBe(null)
+  })
+
+  test('senza una volta prima il campo resta vuoto', () => {
+    expect(lastWeightFor([], 'push')).toBe(null)
+    expect(lastWeightFor([makeSession('2026-11-20', [makeSet('curl', 8, { weight: 10 })])], 'push'))
+      .toBe(null)
+  })
+
+  test('bastano i chili scritti: non serve aver fatto la serie', () => {
+    const lasciata = makeSession('2026-11-20', [makeSet('push', null, { weight: 10 })])
+    expect(lastWeightFor([lasciata], 'push')).toBe(10)
+  })
+
+  test('i chili gia scritti non si toccano', () => {
+    const prima = makeSession('2026-11-20', [makeSet('push', 8, { weight: 10 })])
+    const oggi = makeSession('2026-11-28', [makeSet('push', null, { weight: 25 })])
+    expect(withRememberedWeights(oggi, [prima]).sets[0]?.weight).toBe(25)
+  })
+
+  test('un esercizio aggiunto durante la seduta puo partire coi suoi chili', () => {
+    const base = createSessionFromWorkout(T_WORKOUT, T_EXERCISES, '2026-11-28', 1000)
+    const neck = T_EXERCISES.find((e) => e.id === 'neck')!
+    expect(setsOfSlot(addExercise(base, neck, 6), 3)[0]?.weight).toBe(6)
+    expect(setsOfSlot(addExercise(base, neck), 3)[0]?.weight).toBe(null)
+  })
+
+  test('la seduta di partenza non cambia', () => {
+    const prima = makeSession('2026-11-20', [makeSet('push', 8, { weight: 10 })])
+    const oggi = makeSession('2026-11-28', [makeSet('push', null)])
+    withRememberedWeights(oggi, [prima])
+    expect(oggi.sets[0]?.weight).toBe(null)
   })
 })
 

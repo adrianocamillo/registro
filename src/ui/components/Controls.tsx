@@ -1,8 +1,15 @@
-/* Controlli di base: segmentato, interruttore, stepper, stato vuoto. */
+/* Controlli di base: segmentato, interruttore, stepper, chili, stato vuoto. */
 
 import { useId } from 'react'
 import type { ReactNode } from 'react'
 import { Icon } from './Icon'
+
+/** Quello che si scrive in un campo numerico: solo cifre, niente di strano. */
+function digitsToNumber(text: string, max: number): number | null {
+  const digits = text.replace(/\D/g, '')
+  if (digits === '') return null
+  return Math.min(max, Number(digits))
+}
 
 interface SegmentedProps<T extends string> {
   value: T
@@ -109,8 +116,8 @@ export function Stepper({
         placeholder="–"
         aria-label={label}
         onChange={(event) => {
-          const digits = event.target.value.replace(/\D/g, '')
-          onChange(digits === '' ? null : clamp(Number(digits)))
+          const next = digitsToNumber(event.target.value, max)
+          onChange(next === null ? null : clamp(next))
         }}
         onFocus={(event) => event.target.select()}
       />
@@ -125,6 +132,38 @@ export function Stepper({
         <Icon name="plus" size={20} strokeWidth={2.2} />
       </button>
     </div>
+  )
+}
+
+interface WeightFieldProps {
+  value: number | null
+  onChange: (value: number | null) => void
+  label: string
+  unit: string
+  max?: number
+}
+
+/**
+ * I chili di una serie. Sta sopra allo stepper e c'e' sempre, anche vuoto:
+ * cosi' il piu' e il meno non si spostano mai da sotto il dito. Per gli
+ * esercizi a corpo libero resta vuoto e non dice niente.
+ */
+export function WeightField({ value, onChange, label, unit, max = 999 }: WeightFieldProps) {
+  return (
+    <label className={`weight${value === null ? ' weight--empty' : ''}`}>
+      <input
+        className={`weight__field num${value === null ? ' weight__field--empty' : ''}`}
+        type="text"
+        inputMode="numeric"
+        pattern="[0-9]*"
+        value={value === null ? '' : String(value)}
+        placeholder="–"
+        aria-label={label}
+        onChange={(event) => onChange(digitsToNumber(event.target.value, max))}
+        onFocus={(event) => event.target.select()}
+      />
+      <span className="weight__unit">{unit}</span>
+    </label>
   )
 }
 

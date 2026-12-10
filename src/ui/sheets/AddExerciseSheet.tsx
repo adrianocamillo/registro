@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react'
 import { S } from '@/strings.it'
 import { useStore } from '@/store/useStore'
 import { useNavigation } from '@/ui/navigation'
-import { addExercise } from '@/domain/sessions'
+import { addExercise, lastWeightFor } from '@/domain/sessions'
 import type { Exercise } from '@/domain/types'
 import { Sheet } from '@/ui/components/Sheet'
 import { List, Row, Section } from '@/ui/components/List'
@@ -39,7 +39,10 @@ export function AddExerciseSheet({ sessionId, onClose }: Props) {
   }
 
   const add = async (exercise: Exercise) => {
-    await putSession(addExercise(session, exercise))
+    // I chili dell'ultima volta, compresa questa seduta: se l'esercizio e'
+    // gia' stato aggiunto una volta, la seconda riga parte uguale.
+    const weight = lastWeightFor(database.sessions, exercise.id, { before: session.date })
+    await putSession(addExercise(session, exercise, weight))
     onClose()
   }
 

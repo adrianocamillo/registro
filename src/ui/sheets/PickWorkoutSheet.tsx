@@ -2,7 +2,7 @@
 
 import { S } from '@/strings.it'
 import { useStore } from '@/store/useStore'
-import { createSessionFromWorkout } from '@/domain/sessions'
+import { newSessionFor } from '@/domain/sessions'
 import { useToday } from '@/ui/hooks'
 import type { CycleDay } from '@/domain/types'
 import { Sheet } from '@/ui/components/Sheet'
@@ -25,7 +25,7 @@ export function PickWorkoutSheet({ purpose, dayIndex, onClose }: Props) {
       if (day.kind !== 'workout') return onClose()
       const workout = database.workouts.find((w) => w.id === day.workoutId)
       if (workout) {
-        await putSession(createSessionFromWorkout(workout, database.exercises, date))
+        await putSession(newSessionFor(database, workout, date))
       }
       return onClose()
     }

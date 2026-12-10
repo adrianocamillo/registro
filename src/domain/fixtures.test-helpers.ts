@@ -73,6 +73,7 @@ export function makeSet(exerciseId: string, reps: number | null, over: Partial<S
     targetReps: '',
     technique: '',
     reps,
+    weight: null,
     skipped: false,
     note: '',
     optional: false,

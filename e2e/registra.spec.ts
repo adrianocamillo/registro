@@ -20,8 +20,14 @@ test('registra una seduta, sostituisce un esercizio e la chiude', async ({ page 
   await expect(page.getByText('1 di 12 serie')).toBeVisible()
   expect(await firstPlus.boundingBox()).toEqual(prima)
 
+  // I chili si scrivono nel campo sopra allo stepper, che non si muove.
+  const chili = page.getByRole('textbox', { name: /Dip, chili/ }).first()
+  await chili.fill('12')
+  await expect(chili).toHaveValue('12')
+  expect(await firstPlus.boundingBox()).toEqual(prima)
+
   // Seconda serie digitando il numero.
-  const secondField = page.getByRole('textbox', { name: /Pull-up/ }).first()
+  const secondField = page.getByRole('textbox', { name: /Pull-up, ripetizioni/ }).first()
   await secondField.fill('11')
   await expect(page.getByText('2 di 12 serie')).toBeVisible()
 
@@ -76,7 +82,7 @@ test('registra una seduta, sostituisce un esercizio e la chiude', async ({ page 
   await expect(page.getByRole('button', { name: 'Termina allenamento' })).toHaveCount(0)
 
   // Una seduta finita resta modificabile: niente sola lettura, niente "Riapri".
-  const primoCampo = page.getByRole('textbox').first()
+  const primoCampo = page.getByRole('textbox', { name: /ripetizioni/ }).first()
   const valorePrima = await primoCampo.inputValue()
   await page.getByRole('button', { name: /una in più/ }).first().click()
   await expect(primoCampo).not.toHaveValue(valorePrima)
@@ -111,6 +117,37 @@ test('aggiunge un allenamento passato dallo storico', async ({ page }, info) => 
   await page.getByRole('button', { name: 'Indietro' }).click()
   await expect(page.getByText('Gambe')).toBeVisible()
   await shot(page, info, '07-storico-pieno')
+
+  expectNoConsoleErrors(errors)
+})
+
+test('i chili di un esercizio si ricordano dalla volta prima', async ({ page }, info) => {
+  const errors = watchConsole(page)
+  await openFresh(page)
+
+  // Una seduta passata, coi chili scritti sulla prima serie.
+  await page.getByRole('button', { name: 'Storico' }).click()
+  await page.getByRole('button', { name: 'Aggiungi un allenamento passato' }).click()
+  const prima = page.getByRole('dialog', { name: 'Allenamento passato' })
+  await prima.getByLabel('Data').fill('2026-11-20')
+  await prima.getByRole('button', { name: /^Gambe/ }).click()
+
+  const peso = page.getByRole('textbox', { name: /chili/ }).first()
+  await peso.fill('12')
+  await page.getByRole('button', { name: /una in più/ }).first().click()
+  await expect(page.getByText('1 di 11 serie')).toBeVisible()
+  await page.getByRole('button', { name: 'Indietro' }).click()
+
+  // Lo stesso allenamento il giorno dopo: i chili sono gia' dentro, le
+  // ripetizioni no, che quelle cambiano ogni volta.
+  await page.getByRole('button', { name: 'Aggiungi un allenamento passato' }).click()
+  const dopo = page.getByRole('dialog', { name: 'Allenamento passato' })
+  await dopo.getByLabel('Data').fill('2026-11-21')
+  await dopo.getByRole('button', { name: /^Gambe/ }).click()
+
+  await expect(page.getByRole('textbox', { name: /chili/ }).first()).toHaveValue('12')
+  await expect(page.getByText('0 di 11 serie')).toBeVisible()
+  await shot(page, info, '09-chili-ricordati')
 
   expectNoConsoleErrors(errors)
 })

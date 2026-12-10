@@ -1,10 +1,11 @@
-/* Una riga = una serie. Due tap per registrarla: stepper o chip "= ultima". */
+/* Una riga = una serie: i chili sopra, le ripetizioni sotto. Il campo dei
+   chili c'e' sempre, anche vuoto, perche' lo stepper non si muova. */
 
 import { useMemo } from 'react'
 import { S } from '@/strings.it'
 import { lastTimeFor } from '@/domain/sessions'
 import type { Session, SetEntry } from '@/domain/types'
-import { Stepper } from '@/ui/components/Controls'
+import { Stepper, WeightField } from '@/ui/components/Controls'
 import { Icon } from '@/ui/components/Icon'
 import { useLongPress } from '@/ui/hooks'
 
@@ -16,8 +17,8 @@ interface SetRowProps {
   allSessions: Session[]
   plannedName?: string
   onReps: (reps: number | null) => void
+  onWeight: (weight: number | null) => void
   onLongPress: () => void
-  readOnly?: boolean
 }
 
 export function SetRow({
@@ -26,8 +27,8 @@ export function SetRow({
   allSessions,
   plannedName,
   onReps,
+  onWeight,
   onLongPress,
-  readOnly,
 }: SetRowProps) {
   const longPress = useLongPress(onLongPress)
 
@@ -81,18 +82,30 @@ export function SetRow({
         </div>
       </div>
 
-      {!set.skipped && !readOnly ? (
+      {set.skipped ? (
+        <span className="set-row__controls">
+          <span className="chip">—</span>
+        </span>
+      ) : (
         <div className="set-row__controls">
-          {last && set.reps === null ? (
-            <button
-              type="button"
-              className="chip chip--accent chip--tap num"
-              onClick={() => onReps(last.reps)}
-              aria-label={`${set.exerciseName}: copia ${last.reps}`}
-            >
-              {S.today.copyLast(last.reps)}
-            </button>
-          ) : null}
+          <div className="set-row__aside">
+            {last && set.reps === null ? (
+              <button
+                type="button"
+                className="chip chip--accent chip--tap num"
+                onClick={() => onReps(last.reps)}
+                aria-label={`${set.exerciseName}: copia ${last.reps}`}
+              >
+                {S.today.copyLast(last.reps)}
+              </button>
+            ) : null}
+            <WeightField
+              value={set.weight}
+              onChange={onWeight}
+              label={`${set.exerciseName}, ${S.today.weight}`}
+              unit={S.today.weightUnit}
+            />
+          </div>
           <Stepper
             value={set.reps}
             onChange={onReps}
@@ -100,13 +113,7 @@ export function SetRow({
             max={999}
           />
         </div>
-      ) : null}
-
-      {set.skipped && !readOnly ? (
-        <span className="set-row__controls">
-          <span className="chip">—</span>
-        </span>
-      ) : null}
+      )}
     </div>
   )
 }

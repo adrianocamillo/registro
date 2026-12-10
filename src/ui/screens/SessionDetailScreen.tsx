@@ -10,7 +10,14 @@ import { useStore } from '@/store/useStore'
 import { useNavigation } from '@/ui/navigation'
 import { useToday } from '@/ui/hooks'
 import { capitalize, formatDayMonth, formatShort, isValidDate } from '@/domain/date'
-import { addSet, newSetFor, sessionProgress, slotNumbers, updateSet } from '@/domain/sessions'
+import {
+  addSet,
+  lastWeightFor,
+  newSetFor,
+  sessionProgress,
+  slotNumbers,
+  updateSet,
+} from '@/domain/sessions'
 import type { Session } from '@/domain/types'
 import { Screen, NavButton } from '@/ui/components/Screen'
 import { List, Row, Section } from '@/ui/components/List'
@@ -44,10 +51,16 @@ export function SessionDetailScreen({ sessionId }: { sessionId: string }) {
 
   const appendSet = (slot: number, exerciseId: string) => {
     const exercise = database.exercises.find((e) => e.id === exerciseId)
+    const weight = lastWeightFor(database.sessions, exerciseId, { before: session.date })
     save(
       addSet(
         session,
-        newSetFor(session, slot, exercise ?? { id: exerciseId, name: exerciseId, variant: '' }),
+        newSetFor(
+          session,
+          slot,
+          exercise ?? { id: exerciseId, name: exerciseId, variant: '' },
+          weight,
+        ),
       ),
     )
     setAddToSlot(null)
@@ -139,6 +152,7 @@ export function SessionDetailScreen({ sessionId }: { sessionId: string }) {
               exercises={database.exercises}
               slot={slot}
               onReps={(setId, reps) => save(updateSet(session, setId, { reps, skipped: false }))}
+              onWeight={(setId, weight) => save(updateSet(session, setId, { weight }))}
               onSetMenu={setMenuSetId}
             />
             <button

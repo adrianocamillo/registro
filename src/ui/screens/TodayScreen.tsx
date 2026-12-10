@@ -12,7 +12,7 @@ import { useToday } from '@/ui/hooks'
 import { capitalize, formatShort } from '@/domain/date'
 import { cycleDayFor } from '@/domain/cycle'
 import {
-  createSessionFromWorkout,
+  newSessionFor,
   removeSet,
   sessionOfDay,
   sessionProgress,
@@ -48,7 +48,7 @@ export function TodayScreen() {
       : null
 
   const start = async (workout: Workout) => {
-    await putSession(createSessionFromWorkout(workout, database.exercises, date))
+    await putSession(newSessionFor(database, workout, date))
   }
 
   const save = async (next: Session) => {
@@ -174,6 +174,7 @@ export function TodayScreen() {
             exercises={database.exercises}
             slot={slot}
             onReps={(setId, reps) => void save(updateSet(session, setId, { reps, skipped: false }))}
+            onWeight={(setId, weight) => void save(updateSet(session, setId, { weight }))}
             onSetMenu={setMenuSetId}
           />
         ))}

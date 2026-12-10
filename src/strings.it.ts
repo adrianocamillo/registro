@@ -83,6 +83,8 @@ export const S = {
     emptyTitle: 'Nessun allenamento aperto',
     emptyBody: 'Tocca Inizia e gli slot compaiono qui.',
     reps: 'ripetizioni',
+    weight: 'chili',
+    weightUnit: 'kg',
     targetReps: (range: string) => `Obiettivo ${range}`,
     skipped: 'Saltata',
     substituted: (planned: string) => `Al posto di ${planned}`,

@@ -197,6 +197,8 @@ function parseSetEntry(raw: unknown, index: number): SetEntry | null {
     targetReps: str(raw.targetReps),
     technique: str(raw.technique),
     reps: nullableInt(raw.reps, 0, 999),
+    // Gli archivi di prima non avevano i chili: restano a corpo libero.
+    weight: nullableInt(raw.weight, 0, 999),
     skipped: bool(raw.skipped),
     note: str(raw.note),
     optional: bool(raw.optional),
