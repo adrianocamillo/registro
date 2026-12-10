@@ -63,6 +63,26 @@ test('le impostazioni cambiano i valori di riferimento', async ({ page }, info) 
   expectNoConsoleErrors(errors)
 })
 
+test('gli aggiornamenti si possono chiedere a mano', async ({ page }, info) => {
+  const errors = watchConsole(page)
+  await openFresh(page)
+
+  await page.getByRole('button', { name: 'Piano' }).click()
+  await page.getByRole('button', { name: 'Impostazioni' }).click()
+
+  // Il bottone c'e' sempre, non solo quando l'aggiornamento si fa vedere da solo.
+  const controlla = page.getByRole('button', { name: /Controlla aggiornamenti/ })
+  await expect(controlla).toBeVisible()
+
+  // Nel browser aperto a mano non c'e' service worker, e l'app lo dice invece
+  // di restare zitta: premere deve sempre rispondere qualcosa.
+  await controlla.click()
+  await expect(page.getByText('Si controlla solo nell\u2019app installata')).toBeVisible()
+  await shot(page, info, '26-aggiornamenti')
+
+  expectNoConsoleErrors(errors)
+})
+
 test('il dettaglio del muscolo dice quali esercizi e in quale allenamento', async ({
   page,
 }, info) => {

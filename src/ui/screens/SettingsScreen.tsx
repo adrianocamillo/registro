@@ -1,4 +1,4 @@
-/* Impostazioni: aspetto, ciclo, volume, conteggio, backup, dati. */
+/* Impostazioni: aspetto, ciclo, volume, conteggio, backup, aggiornamenti, dati. */
 
 import { useRef, useState } from 'react'
 import { S } from '@/strings.it'
@@ -13,6 +13,7 @@ import { List, Row, Section } from '@/ui/components/List'
 import { ActionSheet } from '@/ui/components/Sheet'
 import { Segmented, Switch } from '@/ui/components/Controls'
 import { Icon } from '@/ui/components/Icon'
+import { UpdateRow } from '@/ui/components/UpdateRow'
 
 export function SettingsScreen() {
   const database = useStore((state) => state.database)
@@ -182,6 +183,13 @@ export function SettingsScreen() {
         />
       </Section>
 
+      <Section header={S.settings.updates} footer={S.settings.updatesFooter}>
+        <List>
+          <UpdateRow />
+          <Row title={S.settings.version} value={__APP_VERSION__} />
+        </List>
+      </Section>
+
       <Section header={S.settings.danger} footer={demo ? S.settings.demoFooter : undefined}>
         <List>
           <Row
@@ -190,7 +198,6 @@ export function SettingsScreen() {
             destructive
             onClick={() => setConfirmClear(true)}
           />
-          <Row title={S.settings.version} value={__APP_VERSION__} />
           {demo ? <Row title={S.settings.demo} value={S.settings.demoOn} /> : null}
         </List>
       </Section>

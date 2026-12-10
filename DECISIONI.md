@@ -28,6 +28,18 @@ Dove il brief non diceva, ho scelto. Qui c'è cosa e perché.
   che conosce e la pubblicazione si ferma prima di partire. Si rialza quando si alza anche
   Playwright.
 
+- **L'aggiornamento si può anche chiedere, in Impostazioni → Aggiornamenti.** Il service
+  worker ricontrolla da solo quando riapri l'app, ma iOS decide lui quando: a volte la riga
+  "Aggiornamento disponibile" arriva tardi, a volte non arriva finché non riapri un'altra
+  volta. Il bottone fa partire il controllo subito e dice sempre com'è andata — sto
+  controllando, sei all'ultima versione, c'è una versione nuova, non riesco — perché un
+  bottone che non risponde niente è peggio di non averlo. Quando trova qualcosa diventa
+  "Aggiorna adesso": è lo stesso gesto, non vale la pena di avere due righe.
+- **"Più tardi" nasconde la riga in basso, non l'aggiornamento.** Resta in Impostazioni,
+  pronto, invece di sparire fino al prossimo controllo del telefono.
+- **La versione sta accanto agli aggiornamenti**, non più sotto "Dati": serve a sapere cosa
+  si ha installato, ed è lì che la si va a cercare.
+
 ## Calcolo del volume
 
 - **Le finestre dei periodi sono tutte scorrevoli e finiscono oggi.** "Ciclo" sono gli ultimi N

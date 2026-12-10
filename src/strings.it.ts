@@ -324,6 +324,16 @@ export const S = {
     importFailed: 'Non ho potuto leggere il file.',
     exportDone: 'Archivio esportato.',
     exportFailed: 'Non ho potuto esportare l’archivio.',
+    updates: 'Aggiornamenti',
+    checkUpdate: 'Controlla aggiornamenti',
+    updateChecking: 'Sto controllando…',
+    updateUpToDate: 'Sei all’ultima versione',
+    updateFound: 'C’è una versione nuova',
+    updateNow: 'Aggiorna adesso',
+    updateFailed: 'Non riesco a controllare adesso',
+    updateUnsupported: 'Si controlla solo nell’app installata',
+    updatesFooter:
+      'L’app si aggiorna da sola quando la riapri, ma non sempre subito: qui lo chiedi tu.',
     danger: 'Dati',
     clearAll: 'Cancella tutti i dati',
     clearAllConfirm:
