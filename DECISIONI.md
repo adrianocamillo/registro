@@ -72,8 +72,9 @@ Dove il brief non diceva, ho scelto. Qui c'è cosa e perché.
 - **I chili stanno sopra allo stepper, e il campo c'è sempre.** Una serie ha due numeri:
   i chili (banda elastica, manubri, zavorra) e le ripetizioni. Il campo dei chili sta in
   una riga sua sopra al più e al meno, così lo stepper è sempre nello stesso punto e il
-  nome dell'esercizio non si stringe. Vuoto non ha sfondo: è un suggerimento, non un
-  comando, e per gli esercizi a corpo libero — la maggior parte — resta vuoto per sempre.
+  nome dell'esercizio non si stringe. Il campo ha il suo sfondo grigio anche da vuoto:
+  è quello che fa vedere dove si scrivono i chili senza doverlo cercare. Per gli esercizi
+  a corpo libero — la maggior parte — resta vuoto per sempre, e va bene così.
   Numeri interi: le bande elastiche valgono 5, 10, 15, e mezzo chilo non cambia niente.
 - **I chili si ricordano, le ripetizioni no.** Quando una seduta nasce, ogni serie parte
   coi chili dell'ultima volta che quell'esercizio aveva qualcosa scritto nel campo —

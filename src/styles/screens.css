@@ -153,6 +153,8 @@
   min-height: 28px;
 }
 
+/* Lo sfondo c'e' sempre, anche a campo vuoto: e' quello che fa vedere dove
+   si scrivono i chili senza doverlo cercare. */
 .weight {
   display: flex;
   align-items: baseline;
@@ -160,13 +162,6 @@
   background: var(--fill-tertiary);
   border-radius: var(--r-s);
   padding: 4px var(--sp-2);
-}
-
-/* Vuoto resta un suggerimento, non un comando: niente sfondo finche' non
-   c'e' un numero dentro. Lo spazio pero' e' lo stesso, cosi' niente si muove
-   quando i chili compaiono. */
-.weight--empty {
-  background: transparent;
 }
 
 .weight__field {

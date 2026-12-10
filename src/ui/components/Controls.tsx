@@ -145,12 +145,12 @@ interface WeightFieldProps {
 
 /**
  * I chili di una serie. Sta sopra allo stepper e c'e' sempre, anche vuoto:
- * cosi' il piu' e il meno non si spostano mai da sotto il dito. Per gli
- * esercizi a corpo libero resta vuoto e non dice niente.
+ * cosi' il piu' e il meno non si spostano mai da sotto il dito, e il posto
+ * dove si scrivono i chili si vede senza doverlo cercare.
  */
 export function WeightField({ value, onChange, label, unit, max = 999 }: WeightFieldProps) {
   return (
-    <label className={`weight${value === null ? ' weight--empty' : ''}`}>
+    <label className="weight">
       <input
         className={`weight__field num${value === null ? ' weight__field--empty' : ''}`}
         type="text"
