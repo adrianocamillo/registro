@@ -23,6 +23,11 @@ Dove il brief non diceva, ho scelto. Qui c'è cosa e perché.
 - Il `base` del sito si imposta con la variabile `BASE_PATH`, perché su GitHub Pages il sito di
   un progetto vive sotto `/nome-repo/`.
 
+- **L'immagine della verifica è fissata a ubuntu-24.04.** `ubuntu-latest` è passata alla
+  26.04, dove `playwright install --with-deps` non trova più le librerie di WebKit coi nomi
+  che conosce e la pubblicazione si ferma prima di partire. Si rialza quando si alza anche
+  Playwright.
+
 ## Calcolo del volume
 
 - **Le finestre dei periodi sono tutte scorrevoli e finiscono oggi.** "Ciclo" sono gli ultimi N

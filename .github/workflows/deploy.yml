@@ -16,7 +16,10 @@ concurrency:
 
 jobs:
   verifica:
-    runs-on: ubuntu-latest
+    # Immagine fissata: ubuntu-latest e' passata alla 26.04, dove
+    # "playwright install --with-deps" non trova piu' le librerie di WebKit
+    # coi nomi che conosce. Si alza quando si alza anche Playwright.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
