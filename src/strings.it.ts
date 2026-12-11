@@ -63,6 +63,9 @@ export const S = {
       'Scegliere un altro allenamento sposta il ciclo, così da domani i giorni tornano in fila.',
     otherDay: 'Registra un altro giorno',
     otherDayFooter: 'Per segnare un allenamento di ieri o dei giorni scorsi.',
+    outsideCycle: 'Fuori dal ciclo',
+    outsideCycleFooter:
+      'Allenamenti che stanno in libreria ma non nel ciclo. Scegliendone uno il ciclo non si sposta: vale solo per oggi.',
     moveCycle: 'Sposta il ciclo',
     keepCycle: 'Solo per oggi',
     slot: (n: number) => `Slot ${n}`,

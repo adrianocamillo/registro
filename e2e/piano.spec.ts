@@ -14,16 +14,32 @@ test('il calcolatore simula un ciclo senza salvare niente', async ({ page }, inf
   await expect(page.getByRole('button', { name: /^Spinta/ })).toHaveCount(0)
   await expect(page.getByRole('button', { name: /^Tirata/ })).toHaveCount(0)
 
+  // I quattro "di parte" si chiamano 1 e 2, e la Parte alta 2 sta in libreria
+  // anche se il ciclo non la usa. "Gambe" non c'e' piu'.
+  await expect(page.getByRole('button', { name: /^Parte alta 1/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Parte bassa 1/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Parte alta 2/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Parte bassa 2/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Gambe/ })).toHaveCount(0)
+
   await shot(page, info, '20-piano')
 
   await page.getByRole('button', { name: /Volume del piano/ }).click()
   await expect(page.getByRole('dialog', { name: 'Calcolatore di volume' })).toBeVisible()
   await shot(page, info, '21-calcolatore')
 
-  // Una simulazione: due Gambe in piu'.
-  const gambePlus = page.getByRole('button', { name: /^Gambe, Volte per ciclo: una in più/ })
-  await gambePlus.click()
-  await gambePlus.click()
+  // Nel calcolatore ci sono tutti e sei, Parte alta 2 compresa: e' a zero
+  // presenze nel ciclo, non assente.
+  await expect(
+    page.getByRole('button', { name: /^Parte alta 2, Volte per ciclo: una in più/ }),
+  ).toBeVisible()
+
+  // Una simulazione: due Parte bassa 2 in piu'.
+  const bassaPlus = page.getByRole('button', {
+    name: /^Parte bassa 2, Volte per ciclo: una in più/,
+  })
+  await bassaPlus.click()
+  await bassaPlus.click()
   await expect(page.getByText('Simulazione: niente viene salvato.')).toBeVisible()
   await shot(page, info, '22-calcolatore-simulazione')
 
@@ -39,11 +55,11 @@ test('il piano si modifica e il volume cambia di conseguenza', async ({ page }, 
   await openFresh(page)
 
   await page.getByRole('button', { name: 'Piano' }).click()
-  await page.getByRole('button', { name: /Parte alta/ }).click()
-  await expect(page.getByLabel('Nome')).toHaveValue('Parte alta')
+  await page.getByRole('button', { name: /^Parte alta 1/ }).click()
+  await expect(page.getByLabel('Nome')).toHaveValue('Parte alta 1')
 
   // Il volume si vede da dentro l'allenamento, contato sulle volte nel ciclo.
-  await expect(page.getByText('Con Parte alta una volta nel ciclo di 7 giorni.')).toBeVisible()
+  await expect(page.getByText('Con Parte alta 1 una volta nel ciclo di 7 giorni.')).toBeVisible()
   await expect(page.getByText('0 muscoli su 7 nel range')).toBeVisible()
 
   // Togliendo un esercizio, in basso compare cosa cambia.
@@ -104,7 +120,7 @@ test('il dettaglio del muscolo dice quali esercizi e in quale allenamento', asyn
   await expect(dettaglio).toBeVisible()
 
   // Non basta sapere in quale allenamento: servono gli esercizi, uno per riga.
-  await expect(dettaglio.getByText('Parte alta \u00b7 una volta nel ciclo')).toBeVisible()
+  await expect(dettaglio.getByText('Parte alta 1 \u00b7 una volta nel ciclo')).toBeVisible()
   await expect(dettaglio.getByText('Dip', { exact: true })).toBeVisible()
   await expect(dettaglio.getByText('Grandi movimenti \u00b7 una volta nel ciclo')).toBeVisible()
   await expect(dettaglio.getByText('Decline push-up', { exact: true })).toBeVisible()

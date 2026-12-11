@@ -127,6 +127,7 @@ describe('import: dalla versione 1 del piano a quella corrente', () => {
       'parte-bassa-3',
       'grandi-movimenti-3',
       'spalle-braccia-3',
+      'parte-alta-bis-3',
       'gambe-3',
     ])
     expect(migrated.cycle.days).toHaveLength(7)

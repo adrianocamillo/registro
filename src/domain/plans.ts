@@ -318,7 +318,7 @@ export const PLAN_2: Plan = {
   ],
 }
 
-/* --- Piano 3: gli stessi cinque giorni, due ridistribuiti ---------------- */
+/* --- Piano 3: cinque giorni nel ciclo, sei in libreria ------------------- */
 
 /*
    Spinta e Tirata diventano Grandi movimenti e Spalle e braccia. Gli
@@ -327,12 +327,22 @@ export const PLAN_2: Plan = {
    restano uguali sono copiati tali e quali, id a parte: un workoutId vive in
    una versione sola, altrimenti una seduta di prima non si distingue piu'
    da una di adesso.
+
+   I quattro allenamenti "di parte" si chiamano Parte alta 1 e 2, Parte
+   bassa 1 e 2. Parte alta 2 sta solo in libreria: il ciclo di default non la
+   usa, serve alle settimane da quattro allenamenti, dove si fanno le due
+   parti alte e le due parti basse.
+
+   L'ordine di questo array e' l'ordine della libreria, e il Calcolatore ci
+   costruisce sopra il ciclo, a giro: Parte alta 1, Parte bassa 1, Parte alta
+   2, Parte bassa 2 vengono in quest'ordine anche quando i due giorni in
+   mezzo sono a zero.
 */
 
 const PLAN_3_WORKOUTS: WorkoutSpec[] = [
   {
     id: 'parte-alta-3',
-    name: 'Parte alta',
+    name: 'Parte alta 1',
     subtitle: 'Petto, dorsali, spalle, braccia',
     slots: [
       { number: 1, entries: [{ exercise: 'dip', target: '4-6' }] },
@@ -363,7 +373,7 @@ const PLAN_3_WORKOUTS: WorkoutSpec[] = [
   },
   {
     id: 'parte-bassa-3',
-    name: 'Parte bassa',
+    name: 'Parte bassa 1',
     subtitle: 'Quadricipiti, femorali, glutei, polpacci',
     slots: [
       { number: 1, entries: [{ exercise: 'step-up', target: '8-10' }] },
@@ -439,8 +449,36 @@ const PLAN_3_WORKOUTS: WorkoutSpec[] = [
     ],
   },
   {
+    id: 'parte-alta-bis-3',
+    name: 'Parte alta 2',
+    subtitle: 'Petto, dorsali, spalle, bicipiti',
+    slots: [
+      { number: 1, entries: [{ exercise: 'decline-push-up', target: '10-12' }] },
+      { number: 2, entries: [{ exercise: 'australian-pull-up', target: '10-12' }] },
+      { number: 3, entries: [{ exercise: 'pike-push-up' }] },
+      { number: 4, entries: [{ exercise: 'band-row-45', target: '10-12' }] },
+      { number: 5, entries: [{ exercise: 'decline-push-up', target: '10-12' }] },
+      { number: 6, entries: [{ exercise: 'australian-pull-up', target: '10-12' }] },
+      { number: 7, entries: [{ exercise: 'decline-push-up', target: '10-12' }] },
+      {
+        number: 8,
+        entries: [{ exercise: 'bicep-curl', target: '12-15', technique: 'myo-reps' }],
+      },
+      {
+        number: 9,
+        optional: true,
+        entries: [
+          { exercise: 'band-row-45', target: '10-12' },
+          { exercise: 'lateral-raise' },
+          { exercise: 'reverse-fly' },
+          { exercise: 'chin-tuck' },
+        ],
+      },
+    ],
+  },
+  {
     id: 'gambe-3',
-    name: 'Gambe',
+    name: 'Parte bassa 2',
     subtitle: 'Gambe, polpacci, addome',
     slots: [
       {

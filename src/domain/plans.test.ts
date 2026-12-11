@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { workoutCountsInCycle } from './cycle'
+import { buildCycleDays, workoutCountsInCycle } from './cycle'
 import { SEED_EXERCISES } from './exercises'
 import { MUSCLE_ORDER } from './muscles'
 import { PLAN_2, PLAN_3, PLANS, type Plan } from './plans'
@@ -11,7 +11,14 @@ import type { MuscleId, Workout } from './types'
  * Il piano 3 ridistribuisce due giorni: gli esercizi sono gli stessi, il
  * volume settimanale non deve muoversi di un millimetro. Questi test tengono
  * ferma quella promessa, che a occhio non si verifica.
+ *
+ * Poi c'e' la Parte alta 2, che sta in libreria senza entrare nel ciclo di
+ * default: i suoi test dicono cosa chiede e quanto volume fa la settimana da
+ * quattro allenamenti, due parti alte e due parti basse.
  */
+
+/** Gli allenamenti della settimana da quattro: due parti alte, due parti basse. */
+const QUATTRO = ['parte-alta-3', 'parte-bassa-3', 'parte-alta-bis-3', 'gambe-3']
 
 /** Il volume settimanale per muscolo che un piano produce, muscolo per muscolo. */
 function weeklyVolume(plan: Plan): Record<MuscleId, number> {
@@ -27,11 +34,30 @@ function weeklyVolume(plan: Plan): Record<MuscleId, number> {
   >
 }
 
+/** Il volume settimanale di certi allenamenti, uno a testa, su `days` giorni. */
+function volumeOf(workoutIds: string[], days: number): Record<MuscleId, number> {
+  const counts = Object.fromEntries(workoutIds.map((id) => [id, 1]))
+  const sets = plannedSets(PLAN_3.workouts, counts, { includeOptional: true })
+  const volume = volumeByMuscle(sets, SEED_EXERCISES, { indirectCounting: 'half', days })
+  return Object.fromEntries(MUSCLE_ORDER.map((id) => [id, volume[id].sets])) as Record<
+    MuscleId,
+    number
+  >
+}
+
 /** Le serie di un allenamento, senza i chin-tuck che non sono allenamento. */
 function countedSets(workout: Workout): number {
   return workout.slots
     .flatMap((slot) => slot.entries)
     .filter((entry) => entry.exerciseId !== 'chin-tuck').length
+}
+
+/** Le serie di un gruppo di allenamenti, una volta a testa. */
+function setsOf(plan: Plan, workoutIds: string[]): number {
+  return workoutIds.reduce(
+    (total, id) => total + countedSets(plan.workouts.find((w) => w.id === id)!),
+    0,
+  )
 }
 
 /** Vero se l'allenamento tocca il muscolo, anche solo in indiretta. */
@@ -74,13 +100,34 @@ describe('piano 3: stesso volume, distribuito diversamente', () => {
       PLAN_3.workouts.map((workout) => [workout.name, countedSets(workout)]),
     )
     expect(perWorkout).toEqual({
-      'Parte alta': 11,
-      'Parte bassa': 11,
+      'Parte alta 1': 11,
+      'Parte bassa 1': 11,
       'Grandi movimenti': 12,
       'Spalle e braccia': 10,
-      Gambe: 11,
+      'Parte alta 2': 11,
+      'Parte bassa 2': 11,
     })
-    expect(PLAN_3.workouts.reduce((total, w) => total + countedSets(w), 0)).toBe(55)
+  })
+
+  test('il ciclo di default porta 55 serie, come sempre', () => {
+    // Si contano i giorni del ciclo, non la libreria: la Parte alta 2 c'e' in
+    // libreria ma non nel ciclo, e non deve far salire il totale.
+    const inCycle = PLAN_3.cycleDays.flatMap((day) =>
+      day.kind === 'workout' ? [day.workoutId] : [],
+    )
+    expect(setsOf(PLAN_3, inCycle)).toBe(55)
+  })
+
+  test('nessun allenamento si chiama piu Gambe, e l ordine della libreria e questo', () => {
+    // L'ordine conta: il Calcolatore ci costruisce sopra il ciclo, a giro.
+    expect(PLAN_3.workouts.map((w) => w.name)).toEqual([
+      'Parte alta 1',
+      'Parte bassa 1',
+      'Grandi movimenti',
+      'Spalle e braccia',
+      'Parte alta 2',
+      'Parte bassa 2',
+    ])
   })
 
   test('Spalle e braccia non tocca ne petto ne deltoidi anteriori', () => {
@@ -128,6 +175,89 @@ describe('piano 3: stesso volume, distribuito diversamente', () => {
         id,
       ).toBe(true)
     }
+  })
+})
+
+describe('Parte alta 2: in libreria, fuori dal ciclo', () => {
+  const parteAlta2 = PLAN_3.workouts.find((w) => w.id === 'parte-alta-bis-3')!
+
+  test('e in libreria ma il ciclo di default non la usa', () => {
+    const cycle = { startDate: '2026-11-01', days: PLAN_3.cycleDays }
+    expect(workoutCountsInCycle(cycle)['parte-alta-bis-3'] ?? 0).toBe(0)
+  })
+
+  test('gli slot sono quelli del piano, e sono 11 serie', () => {
+    expect(parteAlta2.name).toBe('Parte alta 2')
+    expect(parteAlta2.subtitle).toBe('Petto, dorsali, spalle, bicipiti')
+
+    const primi = parteAlta2.slots.slice(0, 8).map((slot) => {
+      const entry = slot.entries[0]!
+      return [slot.number, entry.exerciseId, entry.targetReps, entry.technique]
+    })
+    expect(primi).toEqual([
+      [1, 'decline-push-up', '10-12', ''],
+      [2, 'australian-pull-up', '10-12', ''],
+      [3, 'pike-push-up', '', ''],
+      [4, 'band-row-45', '10-12', ''],
+      [5, 'decline-push-up', '10-12', ''],
+      [6, 'australian-pull-up', '10-12', ''],
+      [7, 'decline-push-up', '10-12', ''],
+      [8, 'bicep-curl', '12-15', 'myo-reps'],
+    ])
+    expect(parteAlta2.slots.slice(0, 8).every((slot) => slot.entries.length === 1)).toBe(true)
+
+    const finale = parteAlta2.slots[8]!
+    expect(finale.number).toBe(9)
+    expect(finale.optional).toBe(true)
+    expect(finale.entries.map((entry) => [entry.exerciseId, entry.targetReps])).toEqual([
+      ['band-row-45', '10-12'],
+      ['lateral-raise', ''],
+      ['reverse-fly', ''],
+      ['chin-tuck', ''],
+    ])
+
+    expect(countedSets(parteAlta2)).toBe(11)
+  })
+
+  test('la settimana da quattro: due parti alte e due parti basse', () => {
+    const volume = volumeOf(QUATTRO, 7)
+    expect(volume).toEqual({
+      chest: 5,
+      lats: 6,
+      frontDelts: 3.5,
+      sideDelts: 4,
+      rearDelts: 5,
+      biceps: 5,
+      triceps: 4,
+      quads: 8,
+      hamstrings: 5,
+      glutes: 7,
+      calves: 6,
+    })
+    // Il calcolo tiene il mezzo, la schermata lo arrotonda: 3,5 si vede 4.
+    expect(roundVolume(volume.frontDelts)).toBe(4)
+    expect(setsOf(PLAN_3, QUATTRO)).toBe(44)
+  })
+
+  test('il ciclo che il Calcolatore costruisce per quei quattro, in 7 giorni', () => {
+    // Fotografia di cosa fa buildCycleDays oggi, con l'ordine della libreria.
+    const days = buildCycleDays(
+      Object.fromEntries(QUATTRO.map((id) => [id, 1])),
+      7,
+      PLAN_3.workouts.map((w) => w.id),
+    )
+    const names = days.map((day) =>
+      day.kind === 'rest' ? 'riposo' : PLAN_3.workouts.find((w) => w.id === day.workoutId)!.name,
+    )
+    expect(names).toEqual([
+      'Parte alta 1',
+      'riposo',
+      'Parte bassa 1',
+      'Parte alta 2',
+      'riposo',
+      'Parte bassa 2',
+      'riposo',
+    ])
   })
 })
 

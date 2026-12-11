@@ -33,7 +33,7 @@ describe('piano di partenza', () => {
     ])
   })
 
-  test('ogni allenamento del piano cade una volta nel ciclo', () => {
+  test('cinque allenamenti nel ciclo, sei in libreria', () => {
     expect(workoutCountsInCycle(db.cycle)).toEqual({
       'parte-alta-3': 1,
       'parte-bassa-3': 1,
@@ -41,6 +41,17 @@ describe('piano di partenza', () => {
       'spalle-braccia-3': 1,
       'gambe-3': 1,
     })
+    // La Parte alta 2 c'e' in libreria con zero presenze: serve alle
+    // settimane da quattro allenamenti, non al ciclo di default.
+    expect(db.workouts.map((w) => w.name)).toEqual([
+      'Parte alta 1',
+      'Parte bassa 1',
+      'Grandi movimenti',
+      'Spalle e braccia',
+      'Parte alta 2',
+      'Parte bassa 2',
+    ])
+    expect(workoutCountsInCycle(db.cycle)['parte-alta-bis-3'] ?? 0).toBe(0)
   })
 
   test('i giorni di riposo non hanno allenamento', () => {
@@ -79,8 +90,12 @@ describe('piano di partenza', () => {
   test('55 serie in tutto nel ciclo', () => {
     // Quante ne tocchino a ciascun giorno sta in plans.test.ts, insieme alle
     // altre regole del piano: qui conta solo che il ciclo le porti tutte.
+    // Si guardano i giorni del ciclo, non la libreria: un allenamento in
+    // libreria che il ciclo non usa non aggiunge serie.
     let total = 0
-    for (const workout of db.workouts) {
+    for (const day of db.cycle.days) {
+      if (day.kind !== 'workout') continue
+      const workout = db.workouts.find((w) => w.id === day.workoutId)!
       const sets = workout.slots.flatMap((slot) => slot.entries)
       total += sets.filter((entry) => entry.exerciseId !== 'chin-tuck').length
     }

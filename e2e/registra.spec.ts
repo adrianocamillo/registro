@@ -105,7 +105,7 @@ test('aggiunge un allenamento passato dallo storico', async ({ page }, info) => 
 
   const dateField = page.getByLabel('Data')
   await dateField.fill('2026-11-20')
-  await page.getByRole('button', { name: /^Gambe/ }).click()
+  await page.getByRole('button', { name: /^Parte bassa 2/ }).click()
 
   // Si compila come in Oggi.
   await expect(page.getByText('0 di 11 serie')).toBeVisible()
@@ -115,7 +115,7 @@ test('aggiunge un allenamento passato dallo storico', async ({ page }, info) => 
   await shot(page, info, '06-seduta-passata')
 
   await page.getByRole('button', { name: 'Indietro' }).click()
-  await expect(page.getByText('Gambe')).toBeVisible()
+  await expect(page.getByText('Parte bassa 2')).toBeVisible()
   await shot(page, info, '07-storico-pieno')
 
   expectNoConsoleErrors(errors)
@@ -130,7 +130,7 @@ test('i chili di un esercizio si ricordano dalla volta prima', async ({ page }, 
   await page.getByRole('button', { name: 'Aggiungi un allenamento passato' }).click()
   const prima = page.getByRole('dialog', { name: 'Allenamento passato' })
   await prima.getByLabel('Data').fill('2026-11-20')
-  await prima.getByRole('button', { name: /^Gambe/ }).click()
+  await prima.getByRole('button', { name: /^Parte bassa 2/ }).click()
 
   const peso = page.getByRole('textbox', { name: /chili/ }).first()
   await peso.fill('12')
@@ -143,7 +143,7 @@ test('i chili di un esercizio si ricordano dalla volta prima', async ({ page }, 
   await page.getByRole('button', { name: 'Aggiungi un allenamento passato' }).click()
   const dopo = page.getByRole('dialog', { name: 'Allenamento passato' })
   await dopo.getByLabel('Data').fill('2026-11-21')
-  await dopo.getByRole('button', { name: /^Gambe/ }).click()
+  await dopo.getByRole('button', { name: /^Parte bassa 2/ }).click()
 
   await expect(page.getByRole('textbox', { name: /chili/ }).first()).toHaveValue('12')
   await expect(page.getByText('0 di 11 serie')).toBeVisible()
@@ -162,6 +162,11 @@ test('da Oggi, cambiare allenamento e cambiare giorno sono due cose distinte', a
   await page.getByRole('button', { name: 'Cambia allenamento' }).click()
   const scelta = page.getByRole('dialog', { name: 'Che allenamento stai facendo' })
   await expect(scelta).toBeVisible()
+
+  // I giorni del ciclo, piu' gli allenamenti che in libreria ci sono ma nel
+  // ciclo no: senza questa sezione la Parte alta 2 non si potrebbe fare da Oggi.
+  await expect(scelta.getByText('Fuori dal ciclo')).toBeVisible()
+  await expect(scelta.getByRole('button', { name: /^Parte alta 2/ })).toBeVisible()
   await shot(page, info, '22-cambia-allenamento')
   await scelta.getByRole('button', { name: 'Annulla' }).click()
   await expect(scelta).toBeHidden()
@@ -175,7 +180,7 @@ test('da Oggi, cambiare allenamento e cambiare giorno sono due cose distinte', a
 
   // Registra ieri senza toccare oggi.
   await altroGiorno.getByLabel('Data').fill('2026-11-21')
-  await altroGiorno.getByRole('button', { name: /^Parte alta/ }).click()
+  await altroGiorno.getByRole('button', { name: /^Parte alta 1/ }).click()
   await expect(page.getByText('0 di 12 serie')).toBeVisible()
   await page.getByRole('button', { name: /una in più/ }).first().click()
   await expect(page.getByText('1 di 12 serie')).toBeVisible()

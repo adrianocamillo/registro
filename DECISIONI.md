@@ -167,6 +167,12 @@ Dove il brief non diceva, ho scelto. Qui c'è cosa e perché.
 - **Un giorno, una seduta.** Scegliendo una data che ha già un allenamento, il pannello non
   propone più l'elenco ma apre quello che c'è: prima creava una seconda seduta sulla stessa
   data, che restava nascosta nello storico e contava due volte nel volume.
+- **"Che allenamento stai facendo" elenca i giorni del ciclo, e sotto quelli che nel ciclo
+  non ci sono.** Il pannello nasceva dai sette giorni del ciclo: scegliendone uno il ciclo
+  si sposta, così da domani i giorni tornano in fila. Da quando in libreria c'è un
+  allenamento a zero presenze (la Parte alta 2), quell'elenco da solo lo renderebbe
+  impossibile da fare da Oggi. Perciò in fondo c'è la sezione "Fuori dal ciclo": sono
+  allenamenti senza un posto nel ciclo, quindi il ciclo non si muove — vale solo per oggi.
 
 ## Il volume si vede dove si modifica il piano
 
@@ -222,6 +228,35 @@ Dove il brief non diceva, ho scelto. Qui c'è cosa e perché.
   sarebbero indistinguibili, e `planOfWorkout` direbbe di entrambe che sono del piano 3.
   Il suffisso è il numero della versione, così il prossimo piano si scrive da sé. Le sedute
   di Spinta e Tirata restano dove sono, col loro id, e continuano a risolversi sul piano 2.
+- **Parte alta 2: in libreria, fuori dal ciclo.** Non tutte le settimane hanno cinque
+  allenamenti. Quelle da quattro vogliono due parti alte e due parti basse, e la seconda
+  parte alta non deve essere la ripetizione della prima: gli stessi muscoli presi da
+  un'altra angolazione. Dove la Parte alta 1 ha i dip, la 2 ha decline push-up e pike
+  push-up; dove la 1 ha pull-up e chin-up, la 2 ha Australian pull-up e band row. Due
+  giorni di fila così si reggono, due giorni identici no. Nel ciclo di default non entra:
+  sta in libreria con zero presenze, e da lì si prende dal Piano, dal Calcolatore, dallo
+  Storico e da Oggi sotto "Fuori dal ciclo". Il ciclo di sette giorni non cambia di una
+  virgola, e resta a 55 serie.
+- **I quattro allenamenti "di parte" si chiamano 1 e 2.** Parte alta è diventata Parte
+  alta 1, Parte bassa è diventata Parte bassa 1, Gambe è diventata Parte bassa 2. Quattro
+  nomi che si leggono in coppia dicono da soli come si combinano nelle settimane corte,
+  dove "Gambe" accanto a "Parte bassa" non diceva niente. È cambiato solo il nome:
+  esercizi, slot, obiettivi e sottotitoli sono gli stessi — il sottotitolo della Parte
+  bassa 2 dice ancora "Gambe, polpacci, addome", che è quello che allena. Le sedute già
+  registrate come Gambe, Parte alta o Parte bassa si chiamano ancora così: il nome ce
+  l'hanno dentro.
+- **Gli id non seguono i nomi.** `parte-alta-3`, `parte-bassa-3` e `gambe-3` restano quelli
+  che erano, e il nuovo allenamento è `parte-alta-bis-3`. Un id è una chiave, non
+  un'etichetta: se inseguisse il nome cambierebbe a ogni ritocco di copy, e il suffisso
+  della versione finirebbe attaccato a un nome che già finisce con una cifra
+  (`parte-alta-2-3` non si legge). "Bis" dice la stessa cosa senza scontrarsi col numero
+  di versione.
+- **La migrazione è quella del piano 3, non una nuova.** Il piano 3 non è mai arrivato su
+  `main`, quindi la migrazione dalla 4 alla 5 non è mai girata sul telefono: aggiungere un
+  passo dalla 5 alla 6 vorrebbe dire migrare un database che non esiste da nessuna parte.
+  Il passo 4 → 5 copia `CURRENT_PLAN`, così la Parte alta 2 e i nomi nuovi arrivano con
+  lui. Se il piano 3 fosse già stato pubblicato, questa modifica avrebbe richiesto uno
+  `schemaVersion` in più: è la regola, non l'eccezione.
 
 ## Obiettivo di ripetizioni e tecnica
 
