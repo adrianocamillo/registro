@@ -23,23 +23,23 @@ describe('piano di partenza', () => {
   test('il ciclo dura 7 giorni, con i giorni 3 e 7 di riposo', () => {
     expect(days).toBe(7)
     expect(db.cycle.days.map((day) => (day.kind === 'rest' ? 'riposo' : day.workoutId))).toEqual([
-      'parte-alta',
-      'parte-bassa',
+      'parte-alta-3',
+      'parte-bassa-3',
       'riposo',
-      'spinta',
-      'tirata',
-      'gambe',
+      'grandi-movimenti-3',
+      'spalle-braccia-3',
+      'gambe-3',
       'riposo',
     ])
   })
 
   test('ogni allenamento del piano cade una volta nel ciclo', () => {
     expect(workoutCountsInCycle(db.cycle)).toEqual({
-      'parte-alta': 1,
-      'parte-bassa': 1,
-      spinta: 1,
-      tirata: 1,
-      gambe: 1,
+      'parte-alta-3': 1,
+      'parte-bassa-3': 1,
+      'grandi-movimenti-3': 1,
+      'spalle-braccia-3': 1,
+      'gambe-3': 1,
     })
   })
 
@@ -49,13 +49,13 @@ describe('piano di partenza', () => {
     expect(cycleDayFor(db.cycle, '2026-11-07')).toEqual({ kind: 'rest' })
     expect(cycleDayFor(db.cycle, '2026-11-01')).toEqual({
       kind: 'workout',
-      workoutId: 'parte-alta',
+      workoutId: 'parte-alta-3',
     })
   })
 
-  test('il piano e la versione 2', () => {
+  test('il piano e la versione 3', () => {
     expect(db.planVersion).toBe(CURRENT_PLAN_VERSION)
-    expect(db.planVersion).toBe(2)
+    expect(db.planVersion).toBe(3)
   })
 
   test('nove slot per allenamento, uno solo e il giro finale', () => {
@@ -76,13 +76,13 @@ describe('piano di partenza', () => {
     }
   })
 
-  test('11 serie per giorno di allenamento, 55 in tutto', () => {
+  test('55 serie in tutto nel ciclo', () => {
+    // Quante ne tocchino a ciascun giorno sta in plans.test.ts, insieme alle
+    // altre regole del piano: qui conta solo che il ciclo le porti tutte.
     let total = 0
     for (const workout of db.workouts) {
       const sets = workout.slots.flatMap((slot) => slot.entries)
-      const counted = sets.filter((entry) => entry.exerciseId !== 'chin-tuck')
-      expect(counted, workout.name).toHaveLength(11)
-      total += counted.length
+      total += sets.filter((entry) => entry.exerciseId !== 'chin-tuck').length
     }
     expect(total).toBe(55)
   })
@@ -138,7 +138,7 @@ describe('piano di partenza', () => {
   })
 
   test('gli obiettivi di ripetizioni stanno sulle voci del piano', () => {
-    const parteAlta = db.workouts.find((w) => w.id === 'parte-alta')!
+    const parteAlta = db.workouts.find((w) => w.id === 'parte-alta-3')!
     expect(parteAlta.slots[0]!.entries[0]).toMatchObject({
       exerciseId: 'dip',
       targetReps: '4-6',

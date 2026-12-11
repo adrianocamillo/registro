@@ -7,6 +7,13 @@ test('il calcolatore simula un ciclo senza salvare niente', async ({ page }, inf
 
   await page.getByRole('button', { name: 'Piano' }).click()
   await expect(page.getByText('2 muscoli su 11 nel range')).toBeVisible()
+
+  // I due giorni ridistribuiti sono questi, e quelli di prima non ci sono piu'.
+  await expect(page.getByRole('button', { name: /^Grandi movimenti/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Spalle e braccia/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Spinta/ })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /^Tirata/ })).toHaveCount(0)
+
   await shot(page, info, '20-piano')
 
   await page.getByRole('button', { name: /Volume del piano/ }).click()
@@ -99,7 +106,7 @@ test('il dettaglio del muscolo dice quali esercizi e in quale allenamento', asyn
   // Non basta sapere in quale allenamento: servono gli esercizi, uno per riga.
   await expect(dettaglio.getByText('Parte alta \u00b7 una volta nel ciclo')).toBeVisible()
   await expect(dettaglio.getByText('Dip', { exact: true })).toBeVisible()
-  await expect(dettaglio.getByText('Spinta \u00b7 una volta nel ciclo')).toBeVisible()
+  await expect(dettaglio.getByText('Grandi movimenti \u00b7 una volta nel ciclo')).toBeVisible()
   await expect(dettaglio.getByText('Decline push-up', { exact: true })).toBeVisible()
   await expect(dettaglio.getByText('Pike push-up', { exact: true })).toBeVisible()
 

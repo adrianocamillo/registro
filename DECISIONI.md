@@ -206,6 +206,22 @@ Dove il brief non diceva, ho scelto. Qui c'è cosa e perché.
   ai giorni della settimana: la Parte alta cade sempre nello stesso giorno. Spostarlo è un
   gesto dall'app ("Cambia allenamento" → "Sposta il ciclo"), non una scelta della
   migrazione.
+- **Piano 3: Spinta e Tirata diventano Grandi movimenti e Spalle e braccia.** Gli esercizi
+  sono gli stessi e il volume settimanale per muscolo non si muove di un decimo — un test
+  lo confronta con quello del piano 2, muscolo per muscolo. Cambia come i due giorni sono
+  divisi: uno prende i movimenti grossi, dove si spinge e si tira con tutto il corpo e si
+  può dare il massimo; l'altro raccoglie quello che si fa con le bande e in isolamento,
+  dove conta il numero di serie più della freschezza. Così le due sedute non si somigliano
+  più solo per metà, e "Spalle e braccia" non tocca né petto né deltoidi anteriori: il
+  giorno dopo i Grandi movimenti il petto riposa davvero. Le serie per giorno non sono più
+  11 ovunque (12 e 10 nei due nuovi), ma il ciclo ne porta sempre 55.
+- **Tutti e cinque gli allenamenti del piano 3 hanno id nuovi**, anche i tre che non
+  cambiano di una virgola: `parte-alta-3`, `parte-bassa-3`, `grandi-movimenti-3`,
+  `spalle-braccia-3`, `gambe-3`. Un `workoutId` vive in una versione sola, e serve a
+  questo: senza id nuovi una Parte alta registrata a novembre e una registrata adesso
+  sarebbero indistinguibili, e `planOfWorkout` direbbe di entrambe che sono del piano 3.
+  Il suffisso è il numero della versione, così il prossimo piano si scrive da sé. Le sedute
+  di Spinta e Tirata restano dove sono, col loro id, e continuano a risolversi sul piano 2.
 
 ## Obiettivo di ripetizioni e tecnica
 

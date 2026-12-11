@@ -310,6 +310,27 @@ const MIGRATIONS: Record<number, (raw: RawDatabase) => RawDatabase> = {
       schemaVersion: 4,
     }
   },
+  // Piano 3: Spinta e Tirata diventano Grandi movimenti e Spalle e braccia.
+  // Come dalla 1 alla 2: allenamenti e ciclo passano alla versione corrente,
+  // la data di inizio resta, la libreria si aggiorna. Le sedute non si
+  // toccano: i loro workoutId vivono nel piano con cui sono state fatte.
+  4: (raw) => {
+    const current = array(raw.exercises)
+      .map(parseExercise)
+      .filter((e): e is Exercise => e !== null)
+    const startDate = isRecord(raw.cycle) ? str(raw.cycle.startDate) : ''
+    return {
+      ...raw,
+      exercises: withSeedExercises(current),
+      workouts: copyWorkouts(CURRENT_PLAN.workouts),
+      cycle: {
+        startDate,
+        days: CURRENT_PLAN.cycleDays.map((day) => ({ ...day })),
+      },
+      planVersion: CURRENT_PLAN_VERSION,
+      schemaVersion: 5,
+    }
+  },
 }
 
 export function migrateRaw(raw: RawDatabase): { raw: RawDatabase; warnings: string[] } {

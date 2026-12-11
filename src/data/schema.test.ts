@@ -10,7 +10,7 @@ import {
 import { SCHEMA_VERSION, seedDatabase } from '@/domain/seed'
 import { makeSession, makeSet } from '@/domain/fixtures.test-helpers'
 import { DEFAULT_MUSCLES } from '@/domain/muscles'
-import { CURRENT_PLAN, PLAN_1, planOfWorkout } from '@/domain/plans'
+import { CURRENT_PLAN, PLAN_1, PLAN_2, planOfWorkout } from '@/domain/plans'
 
 describe('export e import: giro completo', () => {
   test('quello che esce rientra identico', () => {
@@ -67,7 +67,7 @@ describe('import: versioni dello schema', () => {
   })
 })
 
-describe('import: dalla versione 1 del piano alla 2', () => {
+describe('import: dalla versione 1 del piano a quella corrente', () => {
   /** Un archivio come quello salvato dal piano precedente. */
   const v1 = {
     schemaVersion: 1,
@@ -121,13 +121,13 @@ describe('import: dalla versione 1 del piano alla 2', () => {
   const migrated = parseDatabase(v1, '2026-11-29').database
 
   test('allenamenti e ciclo passano al piano nuovo', () => {
-    expect(migrated.planVersion).toBe(2)
+    expect(migrated.planVersion).toBe(3)
     expect(migrated.workouts.map((w) => w.id)).toEqual([
-      'parte-alta',
-      'parte-bassa',
-      'spinta',
-      'tirata',
-      'gambe',
+      'parte-alta-3',
+      'parte-bassa-3',
+      'grandi-movimenti-3',
+      'spalle-braccia-3',
+      'gambe-3',
     ])
     expect(migrated.cycle.days).toHaveLength(7)
     expect(migrated.cycle.startDate).toBe('2026-11-01')
@@ -153,8 +153,8 @@ describe('import: dalla versione 1 del piano alla 2', () => {
   })
 
   test('le voci del piano arrivano con obiettivo e tecnica', () => {
-    const tirata = migrated.workouts.find((w) => w.id === 'tirata')!
-    expect(tirata.slots[7]!.entries[0]).toMatchObject({
+    const spalle = migrated.workouts.find((w) => w.id === 'spalle-braccia-3')!
+    expect(spalle.slots[3]!.entries[0]).toMatchObject({
       exerciseId: 'bicep-curl',
       targetReps: '12-15',
       technique: 'myo-reps',
@@ -162,7 +162,7 @@ describe('import: dalla versione 1 del piano alla 2', () => {
   })
 })
 
-describe('import: dalla versione 2 alla 4, la libreria si allarga', () => {
+describe('import: dalla versione 2 a quella corrente', () => {
   /** Un archivio del piano attuale, con un esercizio di serie modificato. */
   const v2 = {
     schemaVersion: 2,
@@ -176,7 +176,7 @@ describe('import: dalla versione 2 alla 4, la libreria si allarga', () => {
         weights: { chest: 1 },
         variant: 'con zavorra',
         note: 'Cintura da 8 kg.',
-        archived: false,
+        archived: true,
       },
       {
         id: 'lying-neck-curl',
@@ -187,9 +187,30 @@ describe('import: dalla versione 2 alla 4, la libreria si allarga', () => {
         archived: false,
       },
     ],
-    workouts: CURRENT_PLAN.workouts,
-    cycle: { startDate: '2026-11-30', days: CURRENT_PLAN.cycleDays },
-    sessions: [],
+    workouts: PLAN_2.workouts,
+    cycle: { startDate: '2026-11-30', days: PLAN_2.cycleDays },
+    sessions: [
+      // Una Spinta fatta quando la Spinta c'era ancora.
+      {
+        id: 'ses-spinta',
+        date: '2026-12-04',
+        workoutId: 'spinta',
+        workoutName: 'Spinta',
+        status: 'closed',
+        sets: [
+          {
+            id: 'set-1',
+            slot: 1,
+            position: 0,
+            exerciseId: 'decline-push-up',
+            exerciseName: 'Decline push-up',
+            reps: 12,
+          },
+        ],
+        createdAt: 1,
+        updatedAt: 1,
+      },
+    ],
   }
 
   const migrated = parseDatabase(v2, '2026-12-03').database
@@ -206,20 +227,32 @@ describe('import: dalla versione 2 alla 4, la libreria si allarga', () => {
     expect(oneArm.weights).toEqual({ lats: 1, biceps: 0.5 })
   })
 
-  test('gli esercizi che ci sono restano come li hai lasciati', () => {
+  test('la libreria torna quella del piano, ma l archiviazione e tua', () => {
+    // Il passaggio di versione riporta gli esercizi del piano a come il piano
+    // li vuole. Di quello che hai deciso tu resta l'archiviazione.
     expect(migrated.exercises.find((e) => e.id === 'dip')).toMatchObject({
-      name: 'Dip alle parallele',
-      variant: 'con zavorra',
-      note: 'Cintura da 8 kg.',
-      weights: { chest: 1 },
+      name: 'Dip',
+      weights: { chest: 1, frontDelts: 0.5, triceps: 0.5 },
+      archived: true,
     })
+  })
+
+  test('gli esercizi fatti a mano non si perdono', () => {
     expect(migrated.exercises.find((e) => e.id === 'lying-neck-curl')?.name).toBe(
       'Lying neck curl',
     )
   })
 
-  test('il piano non si tocca', () => {
-    expect(migrated.planVersion).toBe(2)
+  test('la Spinta gia registrata resta, col piano con cui l hai fatta', () => {
+    const session = migrated.sessions.find((item) => item.id === 'ses-spinta')!
+    expect(session.workoutName).toBe('Spinta')
+    expect(session.sets[0]).toMatchObject({ exerciseName: 'Decline push-up', reps: 12 })
+    // Spinta e Tirata non esistono nel piano 3: il loro id vive nel 2.
+    expect(planOfWorkout(session.workoutId!)?.version).toBe(2)
+  })
+
+  test('il piano passa alla versione nuova, il ciclo parte dove partiva', () => {
+    expect(migrated.planVersion).toBe(3)
     expect(migrated.workouts.map((w) => w.id)).toEqual(CURRENT_PLAN.workouts.map((w) => w.id))
     expect(migrated.cycle.startDate).toBe('2026-11-30')
   })

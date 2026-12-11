@@ -318,11 +318,177 @@ export const PLAN_2: Plan = {
   ],
 }
 
+/* --- Piano 3: gli stessi cinque giorni, due ridistribuiti ---------------- */
+
+/*
+   Spinta e Tirata diventano Grandi movimenti e Spalle e braccia. Gli
+   esercizi sono gli stessi e il volume settimanale per muscolo non cambia:
+   cambia soltanto come sono divisi fra i due giorni. I tre allenamenti che
+   restano uguali sono copiati tali e quali, id a parte: un workoutId vive in
+   una versione sola, altrimenti una seduta di prima non si distingue piu'
+   da una di adesso.
+*/
+
+const PLAN_3_WORKOUTS: WorkoutSpec[] = [
+  {
+    id: 'parte-alta-3',
+    name: 'Parte alta',
+    subtitle: 'Petto, dorsali, spalle, braccia',
+    slots: [
+      { number: 1, entries: [{ exercise: 'dip', target: '4-6' }] },
+      { number: 2, entries: [{ exercise: 'pull-up', target: '10-12' }] },
+      { number: 3, entries: [{ exercise: 'dip', target: '8-10' }] },
+      { number: 4, entries: [{ exercise: 'chin-up', target: '10-12' }] },
+      {
+        number: 5,
+        entries: [{ exercise: 'triceps-extension', target: '12-15', technique: 'drop set' }],
+      },
+      {
+        number: 6,
+        entries: [{ exercise: 'lateral-raise', target: '12-15', technique: 'drop set' }],
+      },
+      { number: 7, entries: [{ exercise: 'reverse-fly' }] },
+      { number: 8, entries: [{ exercise: 'lateral-raise' }] },
+      {
+        number: 9,
+        optional: true,
+        entries: [
+          { exercise: 'bicep-curl' },
+          { exercise: 'reverse-fly' },
+          { exercise: 'lateral-raise' },
+          { exercise: 'chin-tuck' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'parte-bassa-3',
+    name: 'Parte bassa',
+    subtitle: 'Quadricipiti, femorali, glutei, polpacci',
+    slots: [
+      { number: 1, entries: [{ exercise: 'step-up', target: '8-10' }] },
+      { number: 2, entries: [{ exercise: 'step-up', target: '8-10' }] },
+      { number: 3, entries: [{ exercise: 'single-leg-rdl', target: '8-10' }] },
+      { number: 4, entries: [{ exercise: 'single-leg-rdl', target: '8-10' }] },
+      { number: 5, entries: [{ exercise: 'hip-thrust' }] },
+      { number: 6, entries: [{ exercise: 'hip-thrust' }] },
+      { number: 7, entries: [{ exercise: 'reverse-nordic-curl' }] },
+      { number: 8, entries: [{ exercise: 'calf-raise', target: '12-15' }] },
+      {
+        number: 9,
+        optional: true,
+        entries: [
+          { exercise: 'calf-raise', target: '12-15' },
+          { exercise: 'calf-raise', target: '12-15', technique: 'drop set' },
+          { exercise: 'reverse-nordic-curl' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'grandi-movimenti-3',
+    name: 'Grandi movimenti',
+    subtitle: 'Spinta e tirata: petto, dorsali, spalle',
+    slots: [
+      { number: 1, entries: [{ exercise: 'decline-push-up', target: '10-12' }] },
+      { number: 2, entries: [{ exercise: 'chin-up', target: '10-12' }] },
+      { number: 3, entries: [{ exercise: 'pike-push-up' }] },
+      { number: 4, entries: [{ exercise: 'pull-up', target: '10-12' }] },
+      { number: 5, entries: [{ exercise: 'decline-push-up', target: '10-12' }] },
+      { number: 6, entries: [{ exercise: 'australian-pull-up', target: '10-12' }] },
+      { number: 7, entries: [{ exercise: 'decline-push-up', target: '10-12' }] },
+      { number: 8, entries: [{ exercise: 'band-row-45', target: '10-12' }] },
+      {
+        number: 9,
+        optional: true,
+        entries: [
+          { exercise: 'decline-push-up', target: '10-12' },
+          { exercise: 'australian-pull-up', target: '10-12' },
+          { exercise: 'pike-push-up' },
+          { exercise: 'band-row-45', target: '10-12' },
+          { exercise: 'chin-tuck' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'spalle-braccia-3',
+    name: 'Spalle e braccia',
+    subtitle: 'Deltoidi laterali e posteriori, bicipiti, tricipiti',
+    slots: [
+      { number: 1, entries: [{ exercise: 'lateral-raise' }] },
+      { number: 2, entries: [{ exercise: 'triceps-extension' }] },
+      { number: 3, entries: [{ exercise: 'reverse-fly' }] },
+      {
+        number: 4,
+        entries: [{ exercise: 'bicep-curl', target: '12-15', technique: 'myo-reps' }],
+      },
+      { number: 5, entries: [{ exercise: 'lateral-raise' }] },
+      { number: 6, entries: [{ exercise: 'lateral-raise' }] },
+      { number: 7, entries: [{ exercise: 'reverse-fly' }] },
+      { number: 8, entries: [{ exercise: 'bicep-curl', target: '12-15' }] },
+      {
+        number: 9,
+        optional: true,
+        entries: [
+          { exercise: 'lateral-raise' },
+          { exercise: 'reverse-fly' },
+          { exercise: 'chin-tuck' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'gambe-3',
+    name: 'Gambe',
+    subtitle: 'Gambe, polpacci, addome',
+    slots: [
+      {
+        number: 1,
+        entries: [{ exercise: 'double-crunch', target: '12-15', technique: 'doppio drop set' }],
+      },
+      { number: 2, entries: [{ exercise: 'pistol-squat', target: '4-6' }] },
+      { number: 3, entries: [{ exercise: 'pistol-squat', target: '8-10' }] },
+      { number: 4, entries: [{ exercise: 'hip-thrust' }] },
+      { number: 5, entries: [{ exercise: 'slider-leg-curl', target: '10-12' }] },
+      {
+        number: 6,
+        entries: [{ exercise: 'slider-leg-curl', target: '10-12', technique: 'drop set' }],
+      },
+      { number: 7, entries: [{ exercise: 'reverse-nordic-curl' }] },
+      { number: 8, entries: [{ exercise: 'calf-raise', target: '12-15' }] },
+      {
+        number: 9,
+        optional: true,
+        entries: [
+          { exercise: 'calf-raise', target: '12-15' },
+          { exercise: 'calf-raise', target: '12-15', technique: 'drop set' },
+          { exercise: 'reverse-nordic-curl' },
+        ],
+      },
+    ],
+  },
+]
+
+export const PLAN_3: Plan = {
+  version: 3,
+  workouts: buildWorkouts(PLAN_3_WORKOUTS),
+  cycleDays: [
+    workout('parte-alta-3'),
+    workout('parte-bassa-3'),
+    rest,
+    workout('grandi-movimenti-3'),
+    workout('spalle-braccia-3'),
+    workout('gambe-3'),
+    rest,
+  ],
+}
+
 /* --- Il registro delle versioni ----------------------------------------- */
 
-export const PLANS: Plan[] = [PLAN_1, PLAN_2]
+export const PLANS: Plan[] = [PLAN_1, PLAN_2, PLAN_3]
 
-export const CURRENT_PLAN: Plan = PLAN_2
+export const CURRENT_PLAN: Plan = PLAN_3
 
 export const CURRENT_PLAN_VERSION = CURRENT_PLAN.version
 
