@@ -162,7 +162,7 @@ describe('import: dalla versione 1 del piano alla 2', () => {
   })
 })
 
-describe('import: dalla versione 2 alla 3, la libreria si allarga', () => {
+describe('import: dalla versione 2 alla 4, la libreria si allarga', () => {
   /** Un archivio del piano attuale, con un esercizio di serie modificato. */
   const v2 = {
     schemaVersion: 2,
@@ -198,6 +198,12 @@ describe('import: dalla versione 2 alla 3, la libreria si allarga', () => {
     const pushUp = migrated.exercises.find((e) => e.id === 'push-up')!
     expect(pushUp.name).toBe('Push-up')
     expect(pushUp.weights).toEqual({ chest: 1, frontDelts: 0.5, triceps: 0.5 })
+  })
+
+  test('One arm pull-up entra in libreria', () => {
+    const oneArm = migrated.exercises.find((e) => e.id === 'one-arm-pull-up')!
+    expect(oneArm.name).toBe('One arm pull-up')
+    expect(oneArm.weights).toEqual({ lats: 1, biceps: 0.5 })
   })
 
   test('gli esercizi che ci sono restano come li hai lasciati', () => {

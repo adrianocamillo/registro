@@ -59,6 +59,14 @@ export const SEED_EXERCISES: Exercise[] = [
     archived: false,
   },
   {
+    id: 'one-arm-pull-up',
+    name: 'One arm pull-up',
+    weights: { lats: 1, biceps: 0.5 },
+    variant: 'un braccio',
+    note: 'Il conto delle ripetizioni è per braccio.',
+    archived: false,
+  },
+  {
     id: 'chin-up',
     name: 'Chin-up',
     weights: { lats: 1, biceps: 0.5 },

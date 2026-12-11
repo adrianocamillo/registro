@@ -117,6 +117,11 @@ Dove il brief non diceva, ho scelto. Qui c'è cosa e perché.
   esercizio nuovo senza doverlo creare a mano.
 - **Push-up sta in libreria e in nessun allenamento.** È lì per quando capita di farne una
   serie, non perché il piano la chieda: si aggiunge alla seduta con "Aggiungi un esercizio".
+- **One arm pull-up, stessa cosa.** Muscoli come il Pull-up — dorsali in diretta, bicipiti in
+  indiretta — perché il movimento è quello: con un braccio solo il carico raddoppia, ma il
+  volume qui si conta in serie, non in chili, e una serie resta una serie. La nota dice che
+  le ripetizioni si contano per braccio, così due serie da cinque sono cinque a destra e
+  cinque a sinistra e lo storico non mente.
 
 ## Dati
 
