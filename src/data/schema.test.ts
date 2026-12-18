@@ -228,6 +228,12 @@ describe('import: dalla versione 2 a quella corrente', () => {
     expect(oneArm.weights).toEqual({ lats: 1, biceps: 0.5 })
   })
 
+  test('Lunge entra in libreria', () => {
+    const lunge = migrated.exercises.find((e) => e.id === 'lunge')!
+    expect(lunge.name).toBe('Lunge')
+    expect(lunge.weights).toEqual({ quads: 1, glutes: 0.5 })
+  })
+
   test('la libreria torna quella del piano, ma l archiviazione e tua', () => {
     // Il passaggio di versione riporta gli esercizi del piano a come il piano
     // li vuole. Di quello che hai deciso tu resta l'archiviazione.

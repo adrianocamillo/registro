@@ -122,6 +122,12 @@ Dove il brief non diceva, ho scelto. Qui c'è cosa e perché.
   volume qui si conta in serie, non in chili, e una serie resta una serie. La nota dice che
   le ripetizioni si contano per braccio, così due serie da cinque sono cinque a destra e
   cinque a sinistra e lo storico non mente.
+- **Lunge, gli affondi.** Anche questo in libreria e in nessun allenamento. Quadricipiti in
+  diretta e glutei in indiretta, gli stessi pesi dello Step-up: è il movimento più vicino
+  che c'è già in libreria, una gamba davanti che spinge e il bacino che scende. I femorali
+  restano fuori: nell'affondo tengono, non tirano, e il mezzo punto li farebbe sembrare
+  allenati. Il nome in libreria è l'inglese come tutti gli altri, e la nota dice "Affondi"
+  per ritrovarlo, più che le ripetizioni si contano per gamba.
 
 ## Dati
 

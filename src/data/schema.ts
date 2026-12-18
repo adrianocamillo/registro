@@ -331,6 +331,19 @@ const MIGRATIONS: Record<number, (raw: RawDatabase) => RawDatabase> = {
       schemaVersion: 5,
     }
   },
+  // Libreria allargata: Lunge, gli affondi. Come Push-up e One arm pull-up,
+  // non sta in nessun allenamento del piano: e' li' per quando capita.
+  // Si aggiunge solo quello che manca, il resto non si tocca.
+  5: (raw) => {
+    const current = array(raw.exercises)
+      .map(parseExercise)
+      .filter((e): e is Exercise => e !== null)
+    return {
+      ...raw,
+      exercises: withMissingSeedExercises(current),
+      schemaVersion: 6,
+    }
+  },
 }
 
 export function migrateRaw(raw: RawDatabase): { raw: RawDatabase; warnings: string[] } {

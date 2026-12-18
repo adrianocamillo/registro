@@ -127,6 +127,14 @@ export const SEED_EXERCISES: Exercise[] = [
     archived: false,
   },
   {
+    id: 'lunge',
+    name: 'Lunge',
+    weights: { quads: 1, glutes: 0.5 },
+    variant: 'a una gamba',
+    note: 'Affondi. Il conto delle ripetizioni è per gamba.',
+    archived: false,
+  },
+  {
     id: 'pistol-squat',
     name: 'Pistol squat',
     weights: { quads: 1, hamstrings: 0.5, glutes: 0.5 },
