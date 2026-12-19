@@ -275,6 +275,67 @@ describe('sedute: ultima volta', () => {
   })
 })
 
+describe('sedute: ultima volta, con gli stessi chili', () => {
+  test('a 10 kg ricorda le ripetizioni dei 10 kg, senza peso quelle senza peso', () => {
+    const sessions = [
+      makeSession('2026-12-10', [
+        makeSet('pike', 7, { slot: 1, weight: 10 }),
+        makeSet('pike', 13, { slot: 2, weight: null }),
+      ]),
+    ]
+    expect(lastTimeFor(sessions, 'pike', { weight: 10 })?.reps).toBe(7)
+    expect(lastTimeFor(sessions, 'pike', { weight: null })?.reps).toBe(13)
+  })
+
+  test('una seduta vecchia con quei chili batte una recente con altri', () => {
+    // Il peso viene prima della data: a 10 kg l'ultima volta e' il 1 dicembre,
+    // anche se il 15 l'esercizio e' stato fatto a corpo libero.
+    const sessions = [
+      makeSession('2026-12-01', [makeSet('pike', 7, { weight: 10 })]),
+      makeSession('2026-12-15', [makeSet('pike', 14, { weight: null })]),
+    ]
+    expect(lastTimeFor(sessions, 'pike', { weight: 10 })).toMatchObject({
+      reps: 7,
+      date: '2026-12-01',
+    })
+    expect(lastTimeFor(sessions, 'pike', { weight: null })).toMatchObject({
+      reps: 14,
+      date: '2026-12-15',
+    })
+  })
+
+  test('con chili mai usati non c e riferimento, anche se l esercizio e vecchio', () => {
+    const sessions = [makeSession('2026-12-01', [makeSet('pike', 7, { weight: 10 })])]
+    expect(lastTimeFor(sessions, 'pike', { weight: 12 })).toBeNull()
+    expect(lastTimeFor(sessions, 'pike', { weight: null })).toBeNull()
+    // Senza chiedere i chili resta quello di prima: niente filtro, niente cambio.
+    expect(lastTimeFor(sessions, 'pike')?.reps).toBe(7)
+  })
+
+  test('a parita di chili vale ancora lo stesso slot', () => {
+    const sessions = [
+      makeSession('2026-12-10', [
+        makeSet('pike', 12, { slot: 2, weight: 10 }),
+        makeSet('pike', 9, { slot: 5, weight: 10 }),
+        makeSet('pike', 20, { slot: 5, weight: null }),
+      ]),
+    ]
+    expect(lastTimeFor(sessions, 'pike', { slot: 5, weight: 10 })?.reps).toBe(9)
+    expect(lastTimeFor(sessions, 'pike', { slot: 2, weight: 10 })?.reps).toBe(12)
+    expect(lastTimeFor(sessions, 'pike', { slot: 5, weight: null })?.reps).toBe(20)
+  })
+
+  test('i chili ereditati dall ultima volta portano con se le loro ripetizioni', () => {
+    // E' quello che succede aprendo una seduta: il campo nasce gia' pieno, e
+    // il riferimento che compare accanto e' quello di quel peso li'.
+    const storico = [makeSession('2026-12-01', [makeSet('push', 7, { weight: 10 })])]
+    const oggi = makeSession('2026-12-08', [makeSet('push', null)], { status: 'draft' })
+    const pronta = withRememberedWeights(oggi, storico)
+    expect(pronta.sets[0]!.weight).toBe(10)
+    expect(lastTimeFor(storico, 'push', { weight: pronta.sets[0]!.weight })?.reps).toBe(7)
+  })
+})
+
 describe('sedute: modifiche immutabili', () => {
   const original = makeSession('2026-11-28', [
     makeSet('push', null, { id: 'a', slot: 1 }),

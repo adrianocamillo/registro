@@ -76,6 +76,7 @@ export const S = {
       'Resta in questa seduta: il piano non cambia. Lo stesso esercizio aggiunto due volte fa due serie.',
     lastTime: (reps: number) => `Ultima volta: ${reps}`,
     noLastTime: 'Prima volta',
+    noLastTimeHere: 'Prima volta così',
     copyLast: (reps: number) => `= ${reps}`,
     progress: (done: number, total: number) =>
       `${done} di ${total} ${plural(total, 'serie', 'serie')}`,

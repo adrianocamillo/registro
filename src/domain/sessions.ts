@@ -168,26 +168,45 @@ export interface LastTime {
 
 /**
  * Il riferimento "ultima volta" per un esercizio.
- * Se la serie di oggi e' allo slot 3, cerca prima lo slot 3 della volta
- * precedente: in un superset ripetuto piu' volte e' il confronto giusto.
+ *
+ * I chili fanno parte della domanda, non sono un dettaglio: dieci ripetizioni
+ * a corpo libero e dieci con dieci chili sullo zaino non sono lo stesso
+ * numero, e confrontarle non dice niente. Passando `weight` si cerca l'ultima
+ * volta CON QUEI chili, dove "niente chili" (`null`) e' un valore come gli
+ * altri. Omettendolo i chili non contano, ed e' il vecchio comportamento.
+ *
+ * Se la serie di oggi e' allo slot 3, fra quelle che restano cerca prima lo
+ * slot 3 della volta precedente: in un superset ripetuto piu' volte e' il
+ * confronto giusto.
  */
 export function lastTimeFor(
   sessions: Session[],
   exerciseId: string,
-  options: { excludeSessionId?: string; slot?: number; before?: LocalDate } = {},
+  options: {
+    excludeSessionId?: string
+    slot?: number
+    before?: LocalDate
+    /** I chili da cercare; `null` e' "senza chili". Omesso: qualunque peso. */
+    weight?: number | null
+  } = {},
 ): LastTime | null {
+  const matches = (set: SetEntry): boolean =>
+    set.exerciseId === exerciseId &&
+    isRecorded(set) &&
+    (options.weight === undefined || set.weight === options.weight)
+
   const candidates = sortSessions(
     sessions.filter((s) => {
       if (s.id === options.excludeSessionId) return false
       if (options.before && s.date > options.before) return false
-      return s.sets.some((set) => set.exerciseId === exerciseId && isRecorded(set))
+      return s.sets.some(matches)
     }),
   ).reverse()
 
   const session = candidates[0]
   if (!session) return null
 
-  const recorded = session.sets.filter((s) => s.exerciseId === exerciseId && isRecorded(s))
+  const recorded = session.sets.filter(matches)
   const sameSlot = options.slot === undefined
     ? undefined
     : recorded.find((s) => s.slot === options.slot)

@@ -212,3 +212,53 @@ test('un giorno non puo avere due sedute', async ({ page }, info) => {
 
   expectNoConsoleErrors(errors)
 })
+
+test('l ultima volta si ricorda per esercizio e per chili', async ({ page }, info) => {
+  const errors = watchConsole(page)
+  await openFresh(page)
+
+  // Un giorno passato, con lo stesso esercizio due volte: una con dieci chili
+  // e una senza niente. Parte bassa 2 ha il pistol squat agli slot 2 e 3.
+  await page.getByRole('button', { name: 'Storico' }).click()
+  await page.getByRole('button', { name: 'Aggiungi un allenamento passato' }).click()
+  const giorno1 = page.getByRole('dialog', { name: 'Allenamento passato' })
+  await giorno1.getByLabel('Data').fill('2026-11-20')
+  await giorno1.getByRole('button', { name: /^Parte bassa 2/ }).click()
+
+  const primoSlot2 = page.getByLabel('Slot 2')
+  await primoSlot2.getByRole('textbox', { name: /chili/ }).fill('10')
+  await primoSlot2.getByRole('textbox', { name: /ripetizioni/ }).fill('7')
+
+  const primoSlot3 = page.getByLabel('Slot 3')
+  // I chili scritti in uno slot non si propagano agli altri: solo l'apertura
+  // della seduta li eredita, e quella e' gia' avvenuta.
+  await expect(primoSlot3.getByRole('textbox', { name: /chili/ })).toHaveValue('')
+  await primoSlot3.getByRole('textbox', { name: /ripetizioni/ }).fill('13')
+
+  await page.getByRole('button', { name: 'Indietro' }).click()
+
+  // Il giorno dopo, lo stesso allenamento.
+  await page.getByRole('button', { name: 'Aggiungi un allenamento passato' }).click()
+  const giorno2 = page.getByRole('dialog', { name: 'Allenamento passato' })
+  await giorno2.getByLabel('Data').fill('2026-11-21')
+  await giorno2.getByRole('button', { name: /^Parte bassa 2/ }).click()
+
+  const riga = page.getByLabel('Slot 2')
+  const chili = riga.getByRole('textbox', { name: /chili/ })
+
+  // I chili arrivano dall'ultima volta, e con loro le ripetizioni di quel peso.
+  await expect(chili).toHaveValue('10')
+  await expect(riga.getByText('Ultima volta: 7')).toBeVisible()
+
+  // Tolti i chili, il riferimento passa alle serie fatte senza peso.
+  await chili.fill('')
+  await expect(riga.getByText('Ultima volta: 13')).toBeVisible()
+
+  // Un peso mai usato non ha un'ultima volta, e lo dice senza far credere
+  // che l'esercizio sia nuovo.
+  await chili.fill('99')
+  await expect(riga.getByText('Prima volta cos\u00ec')).toBeVisible()
+  await shot(page, info, '27-ultima-volta-per-chili')
+
+  expectNoConsoleErrors(errors)
+})

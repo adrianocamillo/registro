@@ -1,5 +1,9 @@
 /* Una riga = una serie: i chili sopra, le ripetizioni sotto. Il campo dei
-   chili c'e' sempre, anche vuoto, perche' lo stepper non si muova. */
+   chili c'e' sempre, anche vuoto, perche' lo stepper non si muova.
+
+   L'"ultima volta" e il bottone che la copia guardano l'esercizio E i chili
+   scritti nel campo: a pesi diversi sono numeri diversi, e confrontarli
+   sarebbe un confronto finto. */
 
 import { useMemo } from 'react'
 import { S } from '@/strings.it'
@@ -32,14 +36,29 @@ export function SetRow({
 }: SetRowProps) {
   const longPress = useLongPress(onLongPress)
 
+  // L'ultima volta con QUESTI chili: cambiando il peso nel campo qui accanto,
+  // il riferimento cambia con lui.
   const last = useMemo(
     () =>
       lastTimeFor(allSessions, set.exerciseId, {
         excludeSessionId: session.id,
         slot: set.slot,
         before: session.date,
+        weight: set.weight,
       }),
-    [allSessions, set.exerciseId, set.slot, session.id, session.date],
+    [allSessions, set.exerciseId, set.slot, set.weight, session.id, session.date],
+  )
+
+  // Se con questi chili non c'e' niente, "prima volta" da solo mentirebbe su
+  // un esercizio fatto cento volte con un altro peso: sono due cose diverse.
+  const everDone = useMemo(
+    () =>
+      last !== null ||
+      lastTimeFor(allSessions, set.exerciseId, {
+        excludeSessionId: session.id,
+        before: session.date,
+      }) !== null,
+    [last, allSessions, set.exerciseId, session.id, session.date],
   )
 
   const position = POSITIONS[set.position] ?? String(set.position + 1)
@@ -71,7 +90,9 @@ export function SetRow({
           ) : last ? (
             <span className="set-row__last num">{S.today.lastTime(last.reps)}</span>
           ) : (
-            <span className="set-row__last">{S.today.noLastTime}</span>
+            <span className="set-row__last">
+              {everDone ? S.today.noLastTimeHere : S.today.noLastTime}
+            </span>
           )}
           {set.note ? (
             <span className="badge">

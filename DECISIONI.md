@@ -105,8 +105,18 @@ Dove il brief non diceva, ho scelto. Qui c'è cosa e perché.
   zero e smette di contare, senza doverlo cancellare.
 - **Saltare uno slot vuol dire non riempirlo.** Per segnare una singola serie come saltata
   resta il menu a pressione lunga; non serve niente di visibile nella card.
-- **"Ultima volta" guarda prima lo stesso slot** della volta precedente. In un superset ripetuto
-  quattro volte in un giorno, il confronto giusto è con la stessa posizione, non con la media.
+- **"Ultima volta" è per esercizio E per chili.** Dieci ripetizioni a corpo libero e dieci
+  con dieci chili sullo zaino non sono lo stesso numero: metterle una accanto all'altra fa
+  sembrare un crollo quello che è solo un peso diverso. Quindi il riferimento cerca
+  l'ultima volta con quei chili, dove "niente chili" è un valore come gli altri, e cambia
+  dal vivo mentre scrivi nel campo accanto. Un peso vecchio batte una data recente: se a
+  10 kg l'ultima volta è stata un mese fa, il riferimento è quello di un mese fa.
+- **Con un peso mai usato dice "Prima volta così", non "Prima volta".** Sono due cose
+  diverse: un esercizio nuovo e un esercizio di sempre portato a un carico nuovo. Senza
+  questa distinzione il primo giorno con la zavorra sembrerebbe cancellare tutto lo storico.
+- **"Ultima volta" guarda prima lo stesso slot** della volta precedente, fra le serie con
+  quei chili. In un superset ripetuto quattro volte in un giorno, il confronto giusto è con
+  la stessa posizione, non con la media.
 - **Niente precompilazione.** Il chip "= 9" copia il valore in un tap, ma solo se lo tocchi.
 
 ## Libreria esercizi
